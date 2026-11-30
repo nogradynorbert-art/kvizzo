@@ -21830,6 +21830,17 @@ const MATCH = {
     const botPawns = opts.pawns || Object.keys(PAWN_COL).filter(k => k !== myPawn).sort(() => Math.random() - 0.5).slice(0, 2);
     const names = opts.names || BOT_NAMES.slice().sort(() => Math.random() - 0.5).slice(0, 2);
     const tp = STORE.TOPICS;
+    if (opts.net) {   // közös meccs barátokkal: a sorrend helyben mindig „én” vagyok elöl
+      const RO = NET.roster;
+      const players = [0, 1, 2].map(l => { const g = NET.L2G(l), r = RO[g], pw = PAWN_COL[r.pawn] ? r.pawn : 'p_kviz';
+        return Object.assign({ name: l === 0 ? S.name : r.name, short: l === 0 ? S.name : r.name, me: l === 0, pawn: pw, cols: PAWN_COL[pw], pos: 0, dbl: false, rating: r.rating, seat: g },
+          r.bot ? { bot: true, skill: r.skill, speed: r.speed, strong: r.strong, weak: r.weak } : (l === 0 ? {} : { remote: true })); });
+      this.m = { private: true, net: true, practice: false, demoEst: false, players, q: 0, qp: [0, 0, 0], used: {}, usedEst: {}, cur: null, topicNext: null, temaPending: null,
+        lastRound: null, finished: [], ended: false, est: null, result: null, room: null, roomUsed: {}, maxQ: 20, estN: 0,
+        log: { correct: 0, answered: 0, timeSum: 0, storms: 0, stormsRight: 0, alone: 0, stormAlone: 0, featured: 0, wrong: 0, topicRight: {}, tema: false, geo: 0, sport: 0 } };
+      App.go('board', { after: 'start' });
+      return;
+    }
     const players = [
       { name: S.name, short: S.name, me: true, pawn: myPawn, cols: myCol, pos: 0, dbl: false, rating: S.rating }
     ].concat(names.map((n, i) => ({
@@ -21869,6 +21880,11 @@ const MATCH = {
     if (m.practice && m.q === 2 && !m.demoEst) { m.demoEst = true; MENTOR.tip('est'); MENTOR.after(() => this.estimate([0, 1, 2], 'demo')); return; }
     if (m.q >= m.maxQ) { this.finishByRank(); return; }
     m.q++;
+    if (m.net && !NET.host) {   // vendég: a házigazda küldi a kérdést
+      const n = m.q;
+      NET.wait('q', n, cur => { if (m.ended || this.m !== m) return; m.cur = cur; App.go('question', { mode: 'mc' }); }, 30000, () => { if (!m.ended) { m.ended = true; NET.close(); App.go('menu', { toast: 'Megszakadt a kapcsolat a házigazdával.' }); } }, 0);
+      return;
+    }
     const hard = m.q % 5 === 0;
     let topic = m.room ? m.room.tp : m.topicNext;
     if (!topic) { const recent = m.recent || []; const pool = STORE.TOPICS.filter(t => recent.indexOf(t) < 0); topic = pickOne(pool); }
@@ -21878,6 +21894,7 @@ const MATCH = {
     // a válaszok sorrendje minden feldobáskor újra keveredik (ami egyszer A volt, legközelebb lehet C)
     const ord = [0, 1, 2, 3]; for (let i = 3; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }   // egyenletes keverés
     m.cur = { n: m.q, hard, topic, q: Q.q, a: ord.map(i => Q.a[i]), c: ord.indexOf(Q.c), d: Q.d || (Q.h ? 3 : 2) };
+    if (m.net) NET.send('q', { n: m.q, cur: m.cur });
     App.go('question', { mode: 'mc' });
   },
   botAnswer(p, cur) {
@@ -21941,6 +21958,13 @@ const MATCH = {
   // becslős kérdés indítása
   estimate(contestants, purpose) {
     const m = this.m;
+    if (m.net) {
+      const k = m.estN = (m.estN || 0) + 1;
+      const go = E => { if (m.ended) return; m.est = { q: E.q, v: E.v, u: E.u, contestants, purpose, order: null, k }; App.go('question', { mode: 'est' }); };
+      if (NET.host) { const pool = EST.filter((x, i) => !m.usedEst[i]), E = pickOne(pool.length ? pool : EST); m.usedEst[EST.indexOf(E)] = true; NET.send('est', { k, E: { q: E.q, v: E.v, u: E.u } }); go(E); }
+      else NET.wait('est', k, d => go(d.E), 30000, () => { if (!m.ended) { m.ended = true; NET.close(); App.go('menu', { toast: 'Megszakadt a kapcsolat a házigazdával.' }); } }, 0);
+      return;
+    }
     let pool = EST.filter((x, i) => !m.usedEst[i]); if (!pool.length) { m.usedEst = {}; pool = EST.slice(); }
     const E = pickOne(pool); m.usedEst[EST.indexOf(E)] = true;
     m.est = { q: E.q, v: E.v, u: E.u, contestants, purpose, order: null };
@@ -21977,11 +22001,13 @@ const MATCH = {
     const order = [0, 1, 2].sort((a, b) => (P[b].pos - P[a].pos) || (rank(a) - rank(b)));
     m.ended = true;
     this.reward(order, false);
+    if (m.net) setTimeout(() => NET.close(), 4000);
     App.fadeGo('result');
   },
   quit() {
     const m = this.m; if (!m || m.ended) { App.go('menu'); return; }
     m.ended = true;
+    if (m.net) { NET.leave(); STORE.s.stats.matches++; STORE.save(); App.go('menu', { toast: 'Kiléptél a közös meccsből.' }); return; }
     const S = STORE.s;
     if (!m.private) { S.rating = Math.max(0, S.rating - 30); S.stats.ranked++; S.season.matches++; }
     S.stats.matches++; S.stats.streak = 0; STORE.today().matches++;
@@ -22431,7 +22457,15 @@ class BoardScreen extends DCLogic {
     this.whenCalm(() => MATCH.next(), nq % 5 === 0 ? 3000 : 2400);
   }
   temaChoose(i) {
-    const P = MATCH.m.players, p = P[i];
+    const P = MATCH.m.players, p = P[i], m = MATCH.m;
+    if (m.net && i !== 0) {
+      this.setState({ msg: `${p.name} a Téma mezőn: ő választ…`, badge: '?', tone: 'gold' });
+      const n = m.q;
+      if (p.bot && NET.host) { const t = Math.random() < 0.6 ? p.strong : pickOne(STORE.TOPICS); this.later(() => NET.send('topic', { n, t }), 1300); setTimeout(() => { MATCH.setTopic(t); SND('pick', 0.7); this.setState({ msg: `${p.name} a(z) ${t} témát választotta`, badge: '✓' }); this.later(() => MATCH.next(), 1600); }, 1300); return; }
+      NET.wait('topic', n, d => { if (m.ended) return; MATCH.setTopic(d.t); SND('pick', 0.7); this.setState({ msg: `${p.name} a(z) ${d.t} témát választotta`, badge: '✓' }); this.later(() => MATCH.next(), 1600); },
+        16000, () => { if (m.ended) return; MATCH.setTopic(pickOne(STORE.TOPICS)); this.later(() => MATCH.next(), 600); }, p.seat);
+      return;
+    }
     if (i === 0) {
       this.hint('Téma mező: te választod ki a következő kérdés témáját!');
       this.setState({ temaOpen: true, temaLeft: 10, msg: 'Válassz témát a következő kérdéshez!', badge: '?', tone: 'gold' });
@@ -22448,6 +22482,7 @@ class BoardScreen extends DCLogic {
     clearInterval(this.iv);
     if (!this.state.temaOpen) return;
     MATCH.setTopic(t); SND('pick', 0.8);
+    if (MATCH.m.net) NET.send('topic', { n: MATCH.m.q, t });
     this.setState({ temaOpen: false, msg: `A következő téma: ${t}`, badge: '✓', tone: 'gold' });
     this.later(() => MATCH.next(), 1300);
   }
@@ -22563,7 +22598,12 @@ class QuestionScreen extends DCLogic {
     this.T = []; this.lastSec = 99;
   }
   later(fn, ms) { this.T.push(setTimeout(fn, ms)); }
-  componentWillUnmount() { this.T.forEach(clearTimeout); clearInterval(this.iv); }
+  componentWillUnmount() { this.dead = true; this.T.forEach(clearTimeout); clearInterval(this.iv); }
+  netAllIn() {
+    const m = MATCH.m, s = this.state;
+    if (this.mode === 'mc') return !!(s.ans[1] && s.ans[2]);
+    return m.est.contestants.every(i => i === 0 ? (s.myDone || this.timedOut) : this.arr[i]);
+  }
   limit() { const pr = this.mode !== 'room' && MATCH.m && MATCH.m.practice; const math = this.mode === 'mc' && MATCH.m.cur && MATCH.m.cur.topic === 'Matematika'; return this.mode === 'est' ? (pr ? 20 : 12) : (pr ? 25 : math ? 20 : 15); }   // a Matematika kérdésekre 20 mp jár   // feleletválasztós 15 mp, becslős 12 mp
   componentDidMount() {
     if (this.mode === 'room') { this.iv = setInterval(() => this.onTick(), 100); return; }
@@ -22572,10 +22612,21 @@ class QuestionScreen extends DCLogic {
       const cur = m.cur;
       if (cur.hard) SND('storm', 0.8);
       this.plan = {};
-      [1, 2].forEach(i => { const a = MATCH.botAnswer(P[i], cur); this.plan[i] = a; this.schedBot(i, a.t); });
+      if (m.net) [1, 2].forEach(i => { const p = P[i];
+        if (p.bot && NET.host) { const a = MATCH.botAnswer(p, cur); this.plan[i] = a; this.schedBot(i, a.t); }
+        else NET.wait('ans', cur.n + ':' + p.seat, d => { if (this.dead || this.state.ans[i]) return; this.setState({ ans: Object.assign({}, this.state.ans, { [i]: { pick: d.pick, t: d.t } }) }); if (d.pick != null) SND('pick', 0.4); this.checkEnd(); },
+          0, () => { if (this.dead || this.state.ans[i]) return; this.setState({ ans: Object.assign({}, this.state.ans, { [i]: { pick: null, t: 15 } }) }); this.checkEnd(); }, p.seat); });
+      else [1, 2].forEach(i => { const a = MATCH.botAnswer(P[i], cur); this.plan[i] = a; this.schedBot(i, a.t); });
     } else {
-      const E = m.est;
-      E.contestants.filter(i => i !== 0).forEach(i => {
+      const E = m.est; this.arr = {};
+      if (m.net) E.contestants.filter(i => i !== 0).forEach(i => { const p = P[i];
+        if (p.bot && NET.host) {
+          const noise = (Math.random() + Math.random() + Math.random() - 1.5) * 0.22, v = Math.max(0, Math.round(E.v * (1 + noise))), t = rnd(3, 11);
+          this.later(() => { this.arr[i] = 1; this.setState({ guesses: Object.assign({}, this.state.guesses, { [i]: { v, t } }) }); NET.send('guess', { k: E.k, seat: p.seat, v, t }); SND('pick', 0.4); this.checkEnd(); }, t * 1000);
+        } else NET.wait('guess', E.k + ':' + p.seat, d => { if (this.dead) return; this.arr[i] = 1; if (d.v != null) { this.setState({ guesses: Object.assign({}, this.state.guesses, { [i]: { v: d.v, t: d.t } }) }); SND('pick', 0.4); } this.checkEnd(); },
+          0, () => { if (this.dead) return; this.arr[i] = 1; this.checkEnd(); }, p.seat);
+      });
+      else E.contestants.filter(i => i !== 0).forEach(i => {
         const noise = (Math.random() + Math.random() + Math.random() - 1.5) * 0.22;
         const v = Math.max(0, Math.round(E.v * (1 + noise))), t = rnd(3, 11);
         this.later(() => { const g = Object.assign({}, this.state.guesses, { [i]: { v, t } }); this.setState({ guesses: g }); SND('pick', 0.4); this.checkEnd(); }, t * 1000);
@@ -22588,18 +22639,29 @@ class QuestionScreen extends DCLogic {
     clearTimeout(this.botT && this.botT[i]);
     this.botT = this.botT || {};
     const delay = Math.max(0, t * 1000 - (Date.now() - this.state.t0));
-    this.botT[i] = setTimeout(() => { if (this.state.reveal) return; this.setState({ ans: Object.assign({}, this.state.ans, { [i]: { pick: this.plan[i].pick, t } }) }); this.checkEnd(); }, delay);
+    this.botT[i] = setTimeout(() => { if (this.state.reveal) return; this.setState({ ans: Object.assign({}, this.state.ans, { [i]: { pick: this.plan[i].pick, t } }) }); if (MATCH.m.net) NET.send('ans', { n: MATCH.m.cur.n, seat: MATCH.m.players[i].seat, pick: this.plan[i].pick, t }); this.checkEnd(); }, delay);
     this.T.push(this.botT[i]);
   }
   checkEnd() {
     if (this.state.reveal) return;
     if (this.mode === 'room') { if (this.state.picked !== null) this.later(() => this.doReveal(), 350); }
+    else if (MATCH.m.net) { if ((this.mode === 'est' || this.state.picked !== null || this.timedOut) && this.netAllIn()) this.later(() => this.doReveal(), 500); }
     else if (this.mode === 'mc') { if (this.state.picked !== null && this.state.ans[1] && this.state.ans[2]) this.later(() => this.doReveal(), 500); }
     else { const E = MATCH.m.est; if (E.contestants.every(i => this.state.guesses[i] || (i === 0 && this.state.myDone))) this.later(() => this.doReveal(), 600); }
   }
   onTick() {
     const s = this.state; if (s.reveal) return;
     const el = (Date.now() - s.t0) / 1000;
+    if (el >= this.limit() && this.mode !== 'room' && MATCH.m && MATCH.m.net) {   // közös meccs: lejárt az idő, megvárjuk a többiek válaszát
+      if (!this.timedOut) {
+        this.timedOut = true; const m = MATCH.m;
+        if (this.mode === 'mc' && s.picked === null) { SND('timeout', 0.9); NET.send('ans', { n: m.cur.n, seat: m.players[0].seat, pick: null, t: 15 }); }
+        if (this.mode === 'est' && !s.myDone && m.est.contestants.indexOf(0) >= 0) { SND('timeout', 0.9); NET.send('guess', { k: m.est.k, seat: m.players[0].seat, v: null }); }
+        this.setState({ now: Date.now() });
+      }
+      if (this.netAllIn() || el >= this.limit() + 8) this.doReveal();
+      return;
+    }
     if (el >= this.limit()) { if ((this.mode !== 'est' && s.picked === null) || (this.mode === 'est' && !s.myDone && MATCH.m.est.contestants.indexOf(0) >= 0)) SND('timeout', 0.9); this.doReveal(); return; }
     const sec = Math.ceil(this.limit() - el);
     const waiting = this.mode !== 'est' ? s.picked === null : (!s.myDone && MATCH.m.est.contestants.indexOf(0) >= 0);
@@ -22607,14 +22669,15 @@ class QuestionScreen extends DCLogic {
     this.setState({ now: Date.now() });
   }
   pick(k) {
-    const s = this.state; if (s.reveal || s.picked !== null) return;
+    const s = this.state; if (s.reveal || s.picked !== null || this.timedOut) return;
     if (STORE.s.settings.confirm && s.armed !== k) { this.setState({ armed: k }); SND('ui_tab', 0.5); return; }
     const t = (Date.now() - s.t0) / 1000;
     this.myT = t;
     this.setState({ picked: k, armed: null });
     SND('pick', 0.9);
     const el = t;
-    if (this.mode !== 'room') [1, 2].forEach(i => { if (!this.state.ans[i]) { const nt = Math.min(this.plan[i].t, el + rnd(0.6, 1.8)); this.plan[i].t = nt; this.schedBot(i, nt); } });
+    if (this.mode !== 'room' && MATCH.m.net) NET.send('ans', { n: MATCH.m.cur.n, seat: MATCH.m.players[0].seat, pick: k, t });
+    if (this.mode !== 'room') [1, 2].forEach(i => { if (this.plan[i] && !this.state.ans[i]) { const nt = Math.min(this.plan[i].t, el + rnd(0.6, 1.8)); this.plan[i].t = nt; this.schedBot(i, nt); } });
     this.checkEnd();
   }
   doReveal() {
@@ -22630,7 +22693,9 @@ class QuestionScreen extends DCLogic {
     const m = MATCH.m;
     if (this.mode === 'mc') {
       const cur = m.cur, ans = Object.assign({}, s.ans);
-      [1, 2].forEach(i => { if (!ans[i]) ans[i] = { pick: this.plan[i].pick, t: Math.min(this.plan[i].t, 15) }; });
+      [1, 2].forEach(i => { if (!ans[i]) {
+        if (this.plan[i]) { ans[i] = { pick: this.plan[i].pick, t: Math.min(this.plan[i].t, 15) }; if (m.net) NET.send('ans', { n: cur.n, seat: m.players[i].seat, pick: ans[i].pick, t: ans[i].t }); }
+        else ans[i] = { pick: null, t: 15 }; } });
       this.setState({ reveal: true, ans });
       if (s.picked !== null) { if (s.picked === cur.c) { SND('correct', 0.9); vib(40); } else { SND('wrong', 0.75); vib([60, 40, 60]); } }
       const picks = [s.picked, ans[1].pick, ans[2].pick], times = [this.myT || 15, ans[1].t, ans[2].t];
@@ -22649,6 +22714,8 @@ class QuestionScreen extends DCLogic {
     if (d === 'ok') {
       if (!s.typed) { SND('ui_cancel', 0.5); return; }
       const t = (Date.now() - s.t0) / 1000;
+      if (this.timedOut) return;
+      if (MATCH.m.net) NET.send('guess', { k: MATCH.m.est.k, seat: MATCH.m.players[0].seat, v: parseInt(s.typed, 10), t });
       this.setState({ myDone: true, guesses: Object.assign({}, s.guesses, { 0: { v: parseInt(s.typed, 10), t } }) });
       SND('pick', 0.9); this.checkEnd(); return;
     }
@@ -23256,7 +23323,7 @@ const CLOUD = (() => {
   };
   const redirect = () => location.origin + location.pathname;
   return {
-    init, changed, upload, sub: f => subs.push(f), hu, leaderboard, okName, toast: toastG,
+    init, changed, upload, sub: f => subs.push(f), hu, leaderboard, okName, toast: toastG, get client() { return sb; },
     get onlineCount() { return onlineN; }, isOnline: id => online.has(id),
     get user() { return user; }, get ready() { return ready; }, get enabled() { return on(); }, get dirty() { return dirty; }, get err() { return lastErr; },
     get guest() { try { return localStorage.getItem(GUEST) === '1'; } catch (e) { return false; } },
@@ -23314,6 +23381,170 @@ const ONLINE = (() => {
   return { sync };
 })();
 
+/* ---------- Barátokkal: közös meccs kóddal (valós idejű kapcsolat, a szobát létrehozó a házigazda) ---------- */
+// A házigazda telefonja választja a kérdéseket és vezeti a robotokat; mindenki elküldi a saját válaszát,
+// és minden telefon ugyanazokból a válaszokból számolja a lépéseket, így mindenki ugyanazt látja.
+const NET = (() => {
+  let chan = null, code = '', host = false, myKey = '', mySeat = 0, roster = null, L2G = [0, 1, 2], G2L = [0, 1, 2], active = false;
+  const buf = {}, waiters = {}, gone = new Set();
+  let lobbyCb = null, lobby = [];
+  const sb = () => window.CLOUD && CLOUD.client;
+  function reset() { Object.keys(buf).forEach(k => delete buf[k]); Object.keys(waiters).forEach(k => delete waiters[k]); gone.clear(); }
+  function put(kind, key, val) {
+    const id = kind + '|' + key; buf[id] = val;
+    const w = waiters[id]; if (w) { delete waiters[id]; clearTimeout(w.to); w.cb(val); }
+  }
+  function wait(kind, key, cb, ms, fallback, seat) {
+    const id = kind + '|' + key;
+    if (id in buf) { setTimeout(() => cb(buf[id]), 0); return; }
+    if (seat != null && gone.has(seat) && fallback) { setTimeout(fallback, 0); return; }
+    const w = { cb, seat, fb: fallback }; waiters[id] = w;
+    if (ms) w.to = setTimeout(() => { if (waiters[id] === w) { delete waiters[id]; fallback && fallback(); } }, ms);
+  }
+  function send(ev, payload) { if (chan) chan.send({ type: 'broadcast', event: ev, payload }).catch(() => {}); }
+  function onMsg(ev, p) {
+    if (ev === 'q') put('q', p.n, p.cur);
+    else if (ev === 'ans') put('ans', p.n + ':' + p.seat, p);
+    else if (ev === 'topic') put('topic', p.n, p);
+    else if (ev === 'est') put('est', p.k, p);
+    else if (ev === 'guess') put('guess', p.k + ':' + p.seat, p);
+    else if (ev === 'roster' && !host) { lobby = p.list; if (!p.list.some(x => x.key === myKey) && p.list.length >= 3) lobbyCb && lobbyCb({ full: true }); else lobbyCb && lobbyCb({}); }
+    else if (ev === 'start' && !host) begin(p.roster);
+    else if (ev === 'leave') leftSeat(p.seat);
+  }
+  function leftSeat(seat) {
+    gone.add(seat);
+    Object.keys(waiters).forEach(id => { const w = waiters[id]; if (w.seat === seat) { delete waiters[id]; clearTimeout(w.to); w.fb && w.fb(); } });
+    if (!active) return;
+    const m = typeof MATCH !== 'undefined' && MATCH.m; if (!m || m.ended) return;
+    const li = G2L[seat], p = m.players[li];
+    if (seat === 0 && !host) { m.ended = true; close(); App.go('menu', { toast: 'A házigazda kilépett, a meccs véget ért.' }); return; }
+    if (p) { p.left = true; CLOUD.toast(`${p.name} kilépett a meccsből.`); }
+  }
+  const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const mkCode = () => Array.from({ length: 4 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
+  function me() { const S = STORE.s; return { key: myKey, name: S.name, pawn: S.equipped.pawn || 'p_kviz', rating: Math.round(S.rating || 1000), at: Date.now() }; }
+  function open(c, asHost, cb) {
+    close(); reset();
+    const c2 = sb(); if (!c2) { cb && cb({ err: 'offline' }); return; }
+    code = c; host = asHost; lobbyCb = cb; myKey = 'k' + Math.random().toString(36).slice(2, 10); lobby = [];
+    chan = c2.channel('kvz-room-' + code, { config: { broadcast: { self: false }, presence: { key: myKey } } });
+    ['q', 'ans', 'topic', 'est', 'guess', 'roster', 'start', 'leave'].forEach(ev => chan.on('broadcast', { event: ev }, m => onMsg(ev, m.payload || {})));
+    chan.on('presence', { event: 'sync' }, () => {
+      if (!host || active) return;
+      const st = chan.presenceState(), all = [];
+      Object.values(st).forEach(arr => arr.forEach(x => all.push(x)));
+      all.sort((a, b) => (a.key === myKey ? -1 : b.key === myKey ? 1 : a.at - b.at));
+      const seen = new Set(); lobby = all.filter(x => !seen.has(x.key) && seen.add(x.key)).slice(0, 3);
+      send('roster', { list: lobby }); cb && cb({});
+    });
+    chan.subscribe(status => {
+      if (status === 'SUBSCRIBED') { chan.track(me()).catch(() => {}); cb && cb({ ok: true }); }
+      else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') cb && cb({ err: 'conn' });
+    });
+  }
+  function close() { if (chan) { try { sb() && sb().removeChannel(chan); } catch (e) {} } chan = null; active = false; lobbyCb = null; }
+  function hostStart() {
+    if (!host) return;
+    const names = BOT_NAMES.slice().sort(() => Math.random() - .5), tp = STORE.TOPICS;
+    const used = new Set(), seats = lobby.slice(0, 3).map(x => Object.assign({}, x));
+    seats.forEach((x, i) => { if (used.has(x.pawn) && i > 0) x.pawn = Object.keys(PAWN_COL).filter(k => !used.has(k))[Math.floor(Math.random() * 8)]; used.add(x.pawn); });
+    while (seats.length < 3) {
+      const pawn = Object.keys(PAWN_COL).filter(k => !used.has(k)).sort(() => Math.random() - .5)[0]; used.add(pawn);
+      const r = seats[0].rating;
+      seats.push({ key: 'bot' + seats.length, name: names.find(n => !seats.some(s => s.name === n)), pawn, bot: true, rating: Math.max(800, Math.round(r + rnd(-90, 90))),
+        skill: rnd(0.52, 0.72), speed: rnd(3.5, 7), strong: pickOne(tp), weak: pickOne(tp) });
+    }
+    send('start', { roster: seats });
+    begin(seats);
+  }
+  function begin(seats) {
+    roster = seats; mySeat = seats.findIndex(x => x.key === myKey); if (mySeat < 0) { close(); return; }
+    L2G = [mySeat].concat([0, 1, 2].filter(g => g !== mySeat)); G2L = []; L2G.forEach((g, l) => G2L[g] = l);
+    active = true; reset();
+    try { chan.untrack(); } catch (e) {}
+    if (window.NETLOBBY) NETLOBBY.hide();
+    MATCH.start({ net: true });
+  }
+  return {
+    get host() { return host; }, get active() { return active; }, get code() { return code; }, get lobby() { return lobby; }, get myKey() { return myKey; },
+    get roster() { return roster; }, L2G: i => L2G[i], G2L: g => G2L[g], isGone: s => gone.has(s),
+    create(cb) { const c = mkCode(); open(c, true, cb); return c; },
+    join(c, cb) { open(String(c).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(-4), false, cb); },
+    send, wait, hostStart, close,
+    leave() { if (active) send('leave', { seat: mySeat }); else send('leave', { seat: -1 }); setTimeout(close, 300); }
+  };
+})();
+window.NET = NET;
+
+/* ---------- Barátokkal ablak (szoba létrehozása / csatlakozás kóddal) ---------- */
+const NETLOBBY = (() => {
+  let el = null, view = 'home', msg = '', full = false;
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function build() {
+    if (el) return;
+    AUTHUI.ensure();
+    const st = document.createElement('style');
+    st.textContent = `#nlob .nl-code{margin:2px 0 12px;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:38px;letter-spacing:.18em;color:#FFE7A0;text-shadow:0 2px 0 #3A2406,0 0 14px rgba(255,200,90,.35)}
+#nlob .nl-seats{display:flex;flex-direction:column;gap:7px;margin:0 0 10px}
+#nlob .nl-seat{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:9px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(201,160,78,.4);font-weight:800;font-size:15px;color:#F3E6C8}
+#nlob .nl-seat img{width:30px;height:30px;object-fit:contain;filter:drop-shadow(0 1px 2px #000)}
+#nlob .nl-seat.empty{color:#8A7A5A;font-style:italic;font-weight:600}
+#nlob .nl-seat b{margin-left:auto;font-family:Cinzel,Georgia,serif;font-size:10px;letter-spacing:.06em;color:#F2C766}
+#nlob .nl-or{margin:10px 0 8px;text-align:center;font-size:13px;color:#B9AE95}
+#nlob input.nl-in{text-transform:uppercase;text-align:center;letter-spacing:.3em;font-family:Cinzel,Georgia,serif!important;font-weight:900!important;font-size:20px!important}`;
+    document.head.appendChild(st);
+    el = document.createElement('div'); el.id = 'nlob'; el.className = 'nlob';
+    ['click', 'pointerdown', 'pointerup', 'touchstart', 'keydown', 'keyup'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
+    document.body.appendChild(el);
+  }
+  function seatsHtml() {
+    const L = NET.lobby, rows = [];
+    for (let i = 0; i < 3; i++) {
+      const x = L[i];
+      rows.push(x ? `<div class="nl-seat"><img alt="" src="${pawnSrc(x.pawn)}">${esc(x.name)}${x.key === NET.myKey ? ' (te)' : ''}${i === 0 ? '<b>HÁZIGAZDA</b>' : ''}</div>`
+        : `<div class="nl-seat empty">Üres hely – ha senki nem jön, robot játszik itt</div>`);
+    }
+    return `<div class="nl-seats">${rows.join('')}</div>`;
+  }
+  function render() {
+    const m = `<div class="au-m${msg && /✓/.test(msg) ? ' ok' : ''}" role="status" aria-live="polite">${esc(msg)}</div>`;
+    let h = '';
+    if (view === 'home') h = `<h2>BARÁTOKKAL</h2><p class="au-s">Hozz létre egy szobát, és küldd el a kódot a barátaidnak, vagy írd be a tőlük kapott kódot.</p>
+<form data-f="join"><label>Szobakód<input class="nl-in" type="text" name="code" maxlength="7" autocomplete="off" placeholder="KÓD" required></label>${m}
+<button class="au-go" type="submit">CSATLAKOZÁS</button></form>
+<button class="au-go sec" type="button" data-a="create">ÚJ SZOBA LÉTREHOZÁSA</button>
+<div class="au-row"><button type="button" class="au-l" data-a="close">Vissza a főmenübe</button></div>`;
+    else if (view === 'room') h = `<h2>SZOBA</h2><p class="au-s">${NET.host ? 'Küldd el ezt a kódot a barátaidnak:' : 'Bent vagy a szobában. A házigazda indítja a meccset.'}</p>
+<div class="nl-code">${esc(NET.code)}</div>${seatsHtml()}${m}
+${NET.host ? `<button class="au-go" type="button" data-a="start">MECCS INDÍTÁSA</button>` : `<button class="au-go sec" type="button" disabled>VÁRAKOZÁS A HÁZIGAZDÁRA…</button>`}
+<div class="au-row"><button type="button" class="au-l" data-a="leave">Kilépés a szobából</button><span style="font-size:12.5px;color:#B9AE95">Privát meccs: az értékszámod nem változik.</span></div>`;
+    el.innerHTML = `<div class="au-w" role="dialog" aria-modal="true" aria-label="Barátokkal">${h}</div>`;
+    const q = s => el.querySelector(s);
+    const f = q('form'); if (f) f.addEventListener('submit', e => { e.preventDefault(); join(f.elements.code.value); });
+    q('[data-a="create"]') && q('[data-a="create"]').addEventListener('click', create);
+    q('[data-a="close"]') && q('[data-a="close"]').addEventListener('click', hide);
+    q('[data-a="leave"]') && q('[data-a="leave"]').addEventListener('click', () => { NET.leave(); view = 'home'; msg = ''; render(); });
+    q('[data-a="start"]') && q('[data-a="start"]').addEventListener('click', () => { SND('ui_play', 0.85); NET.hostStart(); });
+  }
+  const cb = r => {
+    if (r.err) { msg = r.err === 'offline' ? 'A közös játékhoz internet és a szerver kell.' : 'Nem sikerült kapcsolódni. Próbáld újra!'; view = 'home'; }
+    else if (r.full) { msg = 'Ez a szoba már tele van (3 játékos).'; NET.close(); view = 'home'; }
+    else if (r.ok && !NET.host) msg = 'Csatlakoztál ✓';
+    if (el && el.classList.contains('on')) render();
+  };
+  function create() { SND('ui_click'); msg = ''; view = 'room'; NET.create(cb); render(); }
+  function join(c) {
+    c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (c.length < 4) { msg = 'A kód 4 karakterből áll.'; render(); return; }
+    SND('ui_click'); msg = 'Csatlakozás…'; view = 'room'; NET.join(c, cb); render();
+  }
+  function open() { if (!window.CLOUD || !CLOUD.enabled) { return; } build(); view = 'home'; msg = ''; render(); el.classList.add('on'); }
+  function hide() { if (el) el.classList.remove('on'); if (!NET.active) NET.close(); }
+  return { open, hide };
+})();
+window.NETLOBBY = NETLOBBY;
+
 /* ---------- Belépő / regisztrációs ablak ---------- */
 const AUTHUI = (() => {
   let el = null, mode = 'login', after = null, msg = '', msgOk = false, busy = false;
@@ -23321,52 +23552,52 @@ const AUTHUI = (() => {
   function build() {
     if (el) return;
     const st = document.createElement('style');
-    st.textContent = `#auth{position:fixed;inset:0;z-index:9990;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at center,rgba(30,20,8,.88),rgba(4,3,4,.97));cursor:default}
-#auth.on{display:flex;animation:pvF .2s ease-out both}
-#auth .au-w{position:relative;width:min(92vw,460px);box-sizing:border-box;margin:auto;margin-top:max(34px,calc((100vh - 560px) / 2));margin-bottom:16px;padding:24px 8px 4px;border-style:solid;border-width:30px;border-image:url(assets/3b45b85567d89796ad785f4ee700bbe8.webp) 60 fill / 30px stretch;border-color:transparent;font-family:Spectral,Georgia,serif;color:#E6D8B8;filter:drop-shadow(0 18px 30px rgba(0,0,0,.85))}
-#auth .au-in{margin:-30px}
-#auth h2{position:absolute;left:50%;top:-45px;transform:translateX(-50%);margin:0;height:56px;min-width:210px;padding:0 58px;box-sizing:border-box;white-space:nowrap;line-height:57px;text-align:center;border-style:solid;border-width:0 52px;border-color:transparent;border-image:url(assets/15d646ed507cf125d1f654b1a1099b73.webp) 0 70 fill / 0 52px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:23px;letter-spacing:.03em;color:#2A1A08;text-shadow:0 1px 0 rgba(255,236,180,.55);filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
-#auth .au-s{margin:4px 0 14px;text-align:center;font-weight:600;font-size:15.5px;line-height:1.35;color:#EADCB8}
-#auth .au-tabs{display:flex;gap:2px;margin:0 0 14px}
-#auth .au-tabs button{flex:1;height:42px;border:0;padding:0;cursor:pointer;background:none;border-style:solid;border-width:0 18px;border-color:transparent;border-image:url(assets/90f9438fbe19b7a479c1ba7f951be1c8.webp) 0 24 fill / 0 18px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:13.5px;letter-spacing:.04em;color:#E8B95A;text-shadow:0 1px 2px #000}
-#auth .au-tabs button.on{border-image-source:url(assets/350e6c9a7cffd464af43c72969b43815.webp);color:#2A1A08;text-shadow:0 1px 0 rgba(255,236,180,.55)}
-#auth label{display:block;margin:0 0 12px;font-weight:800;font-size:15px;color:#F2DDA4}
-#auth input[type=email],#auth input[type=password],#auth input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:44px;padding:0 14px;border:1.5px solid #9A7430;border-radius:8px;font-family:Spectral,Georgia,serif;font-weight:700;font-size:16px;color:#FFF1C8;background:#0A0807;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);outline:none}
-#auth input[type=email]:focus,#auth input[type=password]:focus,#auth input[type=text]:focus{border-color:#F2C766;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 0 0 2px rgba(242,199,102,.25)}
-#auth .au-ck{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:14px;line-height:1.4;color:#E6D8B8}
-#auth .au-ck input{flex:none;-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:1px 0 0;border:1.5px solid #9A7430;border-radius:5px;background:#0A0807;cursor:pointer;display:grid;place-content:center}
-#auth .au-ck input:checked{background:linear-gradient(180deg,#FFEDB0,#E8B547 55%,#B5801F);border-color:#5A3A10}
-#auth .au-ck input:checked::after{content:'';width:6px;height:11px;margin-top:-3px;border:solid #2A1A08;border-width:0 3px 3px 0;transform:rotate(45deg)}
-#auth a,#auth .au-l{color:#F2C766;cursor:pointer;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;font:inherit;font-weight:700}
-#auth .au-go{display:block;width:100%;height:54px;margin:8px 0 12px;border:0;padding:0;cursor:pointer;background:none;border-style:solid;border-width:0 24px;border-color:transparent;border-image:url(assets/54a215b47d0837de163743549c0f9f4e.webp) 0 34 fill / 0 24px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:19px;letter-spacing:.05em;color:#2A1A08;text-shadow:0 1px 0 rgba(255,236,180,.55);filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
-#auth .au-go:active{transform:scale(.98)}
-#auth .au-go:disabled{opacity:.6;cursor:wait}
-#auth .au-go.sec{border-image-source:url(assets/90f9438fbe19b7a479c1ba7f951be1c8.webp);border-image-slice:0 24 fill;font-size:15px;color:#E8B95A;text-shadow:0 1px 2px #000}
-#auth .au-m{min-height:20px;margin:0 0 4px;text-align:center;font-weight:700;font-size:14px;color:#FF9A8D}
-#auth .au-m.ok{color:#8EE6A0}
-#auth .au-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
-#auth .au-g{margin-top:14px;padding-top:12px;border-top:1px solid rgba(201,160,78,.3);text-align:center;font-size:13.5px;font-weight:600;color:#B9AE95}
-#auth .au-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
-#auth .au-cmp div{padding:10px 8px;border-radius:9px;text-align:center;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(201,160,78,.4);font-size:14px;font-weight:700}
-#auth input::placeholder{color:transparent}
-#auth .au-cmp b{display:block;margin-bottom:4px;font-family:Cinzel,Georgia,serif;font-size:11.5px;letter-spacing:.05em;color:#F2C766}
+    st.textContent = `:is(#auth,#nlob){position:fixed;inset:0;z-index:9990;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at center,rgba(30,20,8,.88),rgba(4,3,4,.97));cursor:default}
+:is(#auth,#nlob).on{display:flex;animation:pvF .2s ease-out both}
+:is(#auth,#nlob) .au-w{position:relative;width:min(92vw,460px);box-sizing:border-box;margin:auto;margin-top:max(34px,calc((100vh - 560px) / 2));margin-bottom:16px;padding:24px 8px 4px;border-style:solid;border-width:30px;border-image:url(assets/3b45b85567d89796ad785f4ee700bbe8.webp) 60 fill / 30px stretch;border-color:transparent;font-family:Spectral,Georgia,serif;color:#E6D8B8;filter:drop-shadow(0 18px 30px rgba(0,0,0,.85))}
+:is(#auth,#nlob) .au-in{margin:-30px}
+:is(#auth,#nlob) h2{position:absolute;left:50%;top:-45px;transform:translateX(-50%);margin:0;height:56px;min-width:210px;padding:0 58px;box-sizing:border-box;white-space:nowrap;line-height:57px;text-align:center;border-style:solid;border-width:0 52px;border-color:transparent;border-image:url(assets/15d646ed507cf125d1f654b1a1099b73.webp) 0 70 fill / 0 52px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:23px;letter-spacing:.03em;color:#2A1A08;text-shadow:0 1px 0 rgba(255,236,180,.55);filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+:is(#auth,#nlob) .au-s{margin:4px 0 14px;text-align:center;font-weight:600;font-size:15.5px;line-height:1.35;color:#EADCB8}
+:is(#auth,#nlob) .au-tabs{display:flex;gap:2px;margin:0 0 14px}
+:is(#auth,#nlob) .au-tabs button{flex:1;height:42px;border:0;padding:0;cursor:pointer;background:none;border-style:solid;border-width:0 18px;border-color:transparent;border-image:url(assets/90f9438fbe19b7a479c1ba7f951be1c8.webp) 0 24 fill / 0 18px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:13.5px;letter-spacing:.04em;color:#E8B95A;text-shadow:0 1px 2px #000}
+:is(#auth,#nlob) .au-tabs button.on{border-image-source:url(assets/350e6c9a7cffd464af43c72969b43815.webp);color:#2A1A08;text-shadow:0 1px 0 rgba(255,236,180,.55)}
+:is(#auth,#nlob) label{display:block;margin:0 0 12px;font-weight:800;font-size:15px;color:#F2DDA4}
+:is(#auth,#nlob) input[type=email],:is(#auth,#nlob) input[type=password],:is(#auth,#nlob) input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:44px;padding:0 14px;border:1.5px solid #9A7430;border-radius:8px;font-family:Spectral,Georgia,serif;font-weight:700;font-size:16px;color:#FFF1C8;background:#0A0807;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);outline:none}
+:is(#auth,#nlob) input[type=email]:focus,:is(#auth,#nlob) input[type=password]:focus,:is(#auth,#nlob) input[type=text]:focus{border-color:#F2C766;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 0 0 2px rgba(242,199,102,.25)}
+:is(#auth,#nlob) .au-ck{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:14px;line-height:1.4;color:#E6D8B8}
+:is(#auth,#nlob) .au-ck input{flex:none;-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:1px 0 0;border:1.5px solid #9A7430;border-radius:5px;background:#0A0807;cursor:pointer;display:grid;place-content:center}
+:is(#auth,#nlob) .au-ck input:checked{background:linear-gradient(180deg,#FFEDB0,#E8B547 55%,#B5801F);border-color:#5A3A10}
+:is(#auth,#nlob) .au-ck input:checked::after{content:'';width:6px;height:11px;margin-top:-3px;border:solid #2A1A08;border-width:0 3px 3px 0;transform:rotate(45deg)}
+:is(#auth,#nlob) a,:is(#auth,#nlob) .au-l{color:#F2C766;cursor:pointer;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;font:inherit;font-weight:700}
+:is(#auth,#nlob) .au-go{display:block;width:100%;height:54px;margin:8px 0 12px;border:0;padding:0;cursor:pointer;background:none;border-style:solid;border-width:0 24px;border-color:transparent;border-image:url(assets/54a215b47d0837de163743549c0f9f4e.webp) 0 34 fill / 0 24px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:19px;letter-spacing:.05em;color:#2A1A08;text-shadow:0 1px 0 rgba(255,236,180,.55);filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+:is(#auth,#nlob) .au-go:active{transform:scale(.98)}
+:is(#auth,#nlob) .au-go:disabled{opacity:.6;cursor:wait}
+:is(#auth,#nlob) .au-go.sec{border-image-source:url(assets/90f9438fbe19b7a479c1ba7f951be1c8.webp);border-image-slice:0 24 fill;font-size:15px;color:#E8B95A;text-shadow:0 1px 2px #000}
+:is(#auth,#nlob) .au-m{min-height:20px;margin:0 0 4px;text-align:center;font-weight:700;font-size:14px;color:#FF9A8D}
+:is(#auth,#nlob) .au-m.ok{color:#8EE6A0}
+:is(#auth,#nlob) .au-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+:is(#auth,#nlob) .au-g{margin-top:14px;padding-top:12px;border-top:1px solid rgba(201,160,78,.3);text-align:center;font-size:13.5px;font-weight:600;color:#B9AE95}
+:is(#auth,#nlob) .au-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+:is(#auth,#nlob) .au-cmp div{padding:10px 8px;border-radius:9px;text-align:center;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(201,160,78,.4);font-size:14px;font-weight:700}
+:is(#auth,#nlob) input::placeholder{color:transparent}
+:is(#auth,#nlob) .au-cmp b{display:block;margin-bottom:4px;font-family:Cinzel,Georgia,serif;font-size:11.5px;letter-spacing:.05em;color:#F2C766}
 @media (max-height:820px){
-#auth{align-items:center}
-#auth .au-w{width:min(96vw,780px);margin:42px auto 6px;padding:10px 6px 0;border-width:22px;border-image-width:22px}
-#auth .au-w:has(form){display:grid;grid-template-columns:1fr 1.25fr;column-gap:26px;align-items:center}
-#auth .au-w:has(form)>*{grid-column:1}
-#auth .au-w:has(form)>form{grid-column:2;grid-row:1 / span 8}
-#auth h2{height:46px;line-height:47px;font-size:19px;top:-40px;min-width:190px}
-#auth .au-s{font-size:13px;margin:6px 0 10px}
-#auth .au-tabs{margin-bottom:10px}#auth .au-tabs button{height:34px;font-size:12px}
-#auth label{margin:0 0 8px;font-size:0}
-#auth label.au-ck{font-size:12px;line-height:1.3;gap:9px}#auth .au-ck input{width:20px;height:20px}
-#auth input[type=email],#auth input[type=password],#auth input[type=text]{height:36px;margin-top:0;font-size:15px}
-#auth input::placeholder{color:#8A7A5A;font-weight:600}
-#auth .au-m{min-height:0;font-size:12.5px;margin:0 0 2px}#auth .au-m:empty{display:none}
-#auth .au-go{height:42px;margin:6px 0 4px;font-size:16px}
-#auth .au-row{font-size:12.5px;margin-bottom:6px}
-#auth .au-g{margin-top:4px;padding-top:6px;font-size:11.5px}
+:is(#auth,#nlob){align-items:center}
+:is(#auth,#nlob) .au-w{width:min(96vw,780px);margin:42px auto 6px;padding:10px 6px 0;border-width:22px;border-image-width:22px}
+:is(#auth,#nlob) .au-w:has(form){display:grid;grid-template-columns:1fr 1.25fr;column-gap:26px;align-items:center}
+:is(#auth,#nlob) .au-w:has(form)>*{grid-column:1}
+:is(#auth,#nlob) .au-w:has(form)>form{grid-column:2;grid-row:1 / span 8}
+:is(#auth,#nlob) h2{height:46px;line-height:47px;font-size:19px;top:-40px;min-width:190px}
+:is(#auth,#nlob) .au-s{font-size:13px;margin:6px 0 10px}
+:is(#auth,#nlob) .au-tabs{margin-bottom:10px}:is(#auth,#nlob) .au-tabs button{height:34px;font-size:12px}
+:is(#auth,#nlob) label{margin:0 0 8px;font-size:0}
+:is(#auth,#nlob) label.au-ck{font-size:12px;line-height:1.3;gap:9px}:is(#auth,#nlob) .au-ck input{width:20px;height:20px}
+:is(#auth,#nlob) input[type=email],:is(#auth,#nlob) input[type=password],:is(#auth,#nlob) input[type=text]{height:36px;margin-top:0;font-size:15px}
+:is(#auth,#nlob) input::placeholder{color:#8A7A5A;font-weight:600}
+:is(#auth,#nlob) .au-m{min-height:0;font-size:12.5px;margin:0 0 2px}:is(#auth,#nlob) .au-m:empty{display:none}
+:is(#auth,#nlob) .au-go{height:42px;margin:6px 0 4px;font-size:16px}
+:is(#auth,#nlob) .au-row{font-size:12.5px;margin-bottom:6px}
+:is(#auth,#nlob) .au-g{margin-top:4px;padding-top:6px;font-size:11.5px}
 }`;
     document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'auth';
@@ -23440,7 +23671,7 @@ const AUTHUI = (() => {
     el.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { choosing = false; el.classList.remove('on'); const k = b.dataset.k === '1'; if (pend) { pend = false; const a = after; after = null; if (a) a(); } cb(k); }));
     el.classList.add('on');
   }
-  return { open, choose, close: done };
+  return { open, choose, close: done, ensure: build };
 })();
 window.AUTHUI = AUTHUI;
 
@@ -23530,8 +23761,8 @@ class ResultScreen extends DCLogic {
       passLvl: pas.lvl, passTxt: `${Math.round(pas.val)} / ${PX}`, passBar: `width:${Math.min(100, pas.val / PX * 100).toFixed(1)}%;height:100%;border-radius:5px`,
       levelUp: lvlUp, lvlUpTxt: acctUp ? `▲ ${Aa.acctLevel}. SZINT` : `▲ ${Aa.passLevel}. SZINT`,
       replay: () => { AUDIO.unlock(); this.run(true); },
-      home: () => { SND('ui_click'); App.go(m.private ? 'friends' : 'menu'); },
-      again: () => { SND('ui_play', 0.85); if (m.private) App.go('friends', { tab: 'lobby', room: m.room ? m.room.id : null }); else App.go('menu', { play: true }); }
+      home: () => { SND('ui_click'); App.go(m.private && !m.net ? 'friends' : 'menu'); },
+      again: () => { SND('ui_play', 0.85); if (m.net) { App.go('menu'); setTimeout(() => NETLOBBY.open(), 400); } else if (m.private) App.go('friends', { tab: 'lobby', room: m.room ? m.room.id : null }); else App.go('menu', { play: true }); }
     };
   }
 }
@@ -23631,7 +23862,7 @@ class MenuScreen extends DCLogic {
       clk: () => SND('ui_click'),
       goShop: () => { SND('ui_click'); App.go('shop'); }, goShopGold: () => { SND('ui_click'); App.go('shop', { tab: 'gold' }); }, goGems: () => { SND('ui_click'); App.go('shop', { tab: 'gems' }); },
       goSettings: () => { SND('ui_click'); App.go('settings'); }, goPass: () => { SND('ui_click'); App.go('pass'); },
-      goFriends: () => { SND('ui_click'); App.go('friends'); }, goRooms: () => { SND('ui_click'); App.go('rooms'); },
+      goFriends: () => { SND('ui_click'); if (window.CLOUD && CLOUD.enabled) NETLOBBY.open(); else App.go('friends'); }, goRooms: () => { SND('ui_click'); App.go('rooms'); },
       goProfil: () => { SND('ui_click'); App.go('profil'); },
       toggleSound: () => { const on = AUDIO.toggle(); this.setState({ sound: on }); },
       soundOn: s.sound, soundOff: !s.sound, soundLabel: s.sound ? 'Hang kikapcsolása' : 'Hang bekapcsolása',
