@@ -23347,7 +23347,7 @@ const CLOUD = (() => {
       if (error) throw error;
       if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('User already registered');
       if (!data.session) return 'confirm';
-      S().name = String(nickname).slice(0, 12); STORE.save(); return 'ok';
+      const S0 = S(); S0.name = String(nickname).slice(0, 12); S0.introSeen = false; S0.tutorialSeen = false; S0.tutorialDone = false; STORE.save(); return 'ok';   // új fiók: jár a teljes bevezető és a próbajáték
     },
     async resetPass(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirect() }); if (error) throw error; },
     async newPass(pass) { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; },
@@ -23723,7 +23723,7 @@ const AUTHUI = (() => {
         const r = await CLOUD.signUp(v('email'), f.elements.pass.value, v('nick'));
         busy = false;
         if (r === 'confirm') { mode = 'confirm'; set(''); render(); return; }
-        set('Kész, a fiókod elkészült!', true); render(true); setTimeout(done, 500); return;
+        set('Kész, a fiókod elkészült!', true); render(true); setTimeout(() => { done(); setTimeout(() => { if (!STORE.s.introSeen && App.cur() !== 'intro') App.go('intro', { first: true }); }, 50); }, 500); return;
       }
       if (f.dataset.f === 'forgot') { await CLOUD.resetPass(v('email')); busy = false; set('Elküldtük! Nézd meg a leveleidet.', true); render(true); return; }
       if (f.dataset.f === 'newpass') { await CLOUD.newPass(f.elements.pass.value); busy = false; set('Az új jelszavad elmentve.', true); render(); setTimeout(done, 700); return; }
