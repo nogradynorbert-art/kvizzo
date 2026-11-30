@@ -23343,8 +23343,26 @@ const AUTHUI = (() => {
 #auth .au-g{margin-top:14px;padding-top:12px;border-top:1px solid rgba(201,160,78,.3);text-align:center;font-size:13.5px;font-weight:600;color:#B9AE95}
 #auth .au-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
 #auth .au-cmp div{padding:10px 8px;border-radius:9px;text-align:center;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(201,160,78,.4);font-size:14px;font-weight:700}
+#auth input::placeholder{color:transparent}
 #auth .au-cmp b{display:block;margin-bottom:4px;font-family:Cinzel,Georgia,serif;font-size:11.5px;letter-spacing:.05em;color:#F2C766}
-@media (max-height:520px){#auth .au-w{margin-top:40px;padding-top:20px}#auth h2{height:48px;line-height:49px;font-size:20px;top:-41px}#auth .au-s{font-size:13.5px;margin-bottom:10px}#auth .au-tabs{margin-bottom:10px}#auth .au-tabs button{height:36px}#auth label{margin-bottom:8px;font-size:14px}#auth input[type=email],#auth input[type=password],#auth input[type=text]{height:38px;margin-top:4px}#auth .au-go{height:46px;margin:4px 0 8px;font-size:17px}#auth .au-g{margin-top:8px;padding-top:8px}}`;
+@media (max-height:820px){
+#auth{align-items:center}
+#auth .au-w{width:min(96vw,780px);margin:42px auto 6px;padding:10px 6px 0;border-width:22px;border-image-width:22px}
+#auth .au-w:has(form){display:grid;grid-template-columns:1fr 1.25fr;column-gap:26px;align-items:center}
+#auth .au-w:has(form)>*{grid-column:1}
+#auth .au-w:has(form)>form{grid-column:2;grid-row:1 / span 8}
+#auth h2{height:46px;line-height:47px;font-size:19px;top:-40px;min-width:190px}
+#auth .au-s{font-size:13px;margin:6px 0 10px}
+#auth .au-tabs{margin-bottom:10px}#auth .au-tabs button{height:34px;font-size:12px}
+#auth label{margin:0 0 8px;font-size:0}
+#auth label.au-ck{font-size:12px;line-height:1.3;gap:9px}#auth .au-ck input{width:20px;height:20px}
+#auth input[type=email],#auth input[type=password],#auth input[type=text]{height:36px;margin-top:0;font-size:15px}
+#auth input::placeholder{color:#8A7A5A;font-weight:600}
+#auth .au-m{min-height:0;font-size:12.5px;margin:0 0 2px}#auth .au-m:empty{display:none}
+#auth .au-go{height:42px;margin:6px 0 4px;font-size:16px}
+#auth .au-row{font-size:12.5px;margin-bottom:6px}
+#auth .au-g{margin-top:4px;padding-top:6px;font-size:11.5px}
+}`;
     document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'auth';
     ['click', 'pointerdown', 'pointerup', 'touchstart', 'keydown', 'keyup'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
@@ -23356,21 +23374,21 @@ const AUTHUI = (() => {
     const guest = after ? `<div class="au-g">Csak kipróbálnád? <button type="button" class="au-l" data-a="guest">Játék fiók nélkül</button><br>(a haladás csak ezen az eszközön marad meg)</div>` : '';
     const priv = `<button type="button" class="au-l" data-a="priv">Adatkezelési tájékoztató</button>`;
     if (mode === 'login') return `<h2>BELÉPÉS</h2><p class="au-s">Lépj be, és a haladásod minden eszközödön megmarad.</p>${tabs}
-<form data-f="login"><label>E-mail cím<input type="email" name="email" autocomplete="email" required></label>
-<label>Jelszó<input type="password" name="pass" autocomplete="current-password" required></label>${m}
+<form data-f="login"><label>E-mail cím<input type="email" name="email" autocomplete="email" placeholder="E-mail cím" required></label>
+<label>Jelszó<input type="password" name="pass" autocomplete="current-password" placeholder="Jelszó" required></label>${m}
 <button class="au-go" type="submit"${busy ? ' disabled' : ''}>BELÉPÉS</button></form>
 <div class="au-row"><button type="button" class="au-l" data-a="forgot">Elfelejtett jelszó?</button>${priv}</div>${guest}`;
     if (mode === 'signup') return `<h2>REGISZTRÁCIÓ</h2><p class="au-s">Egy perc az egész. Utána a játék magától mentődik a fiókodba.</p>${tabs}
-<form data-f="signup"><label>Felhasználónév (3–12 karakter, ezt látják a többiek)<input type="text" name="nick" maxlength="12" autocomplete="username" required></label>
-<label>E-mail cím<input type="email" name="email" autocomplete="email" required></label>
-<label>Jelszó (legalább 8 karakter)<input type="password" name="pass" minlength="8" autocomplete="new-password" required></label>
+<form data-f="signup"><label>Felhasználónév (3–12 karakter, ezt látják a többiek)<input type="text" name="nick" maxlength="12" autocomplete="username" placeholder="Felhasználónév (3–12 karakter)" required></label>
+<label>E-mail cím<input type="email" name="email" autocomplete="email" placeholder="E-mail cím" required></label>
+<label>Jelszó (legalább 8 karakter)<input type="password" name="pass" minlength="8" autocomplete="new-password" placeholder="Jelszó (legalább 8 karakter)" required></label>
 <label class="au-ck"><input type="checkbox" name="ok" required><span>Elmúltam 16 éves (vagy a szülőm hozzájárult), és elolvastam az <button type="button" class="au-l" data-a="priv">Adatkezelési tájékoztatót</button>.</span></label>${m}
 <button class="au-go" type="submit"${busy ? ' disabled' : ''}>FIÓK LÉTREHOZÁSA</button></form>${guest}`;
     if (mode === 'forgot') return `<h2>ÚJ JELSZÓ</h2><p class="au-s">Megadod az e-mail címed, és küldünk egy linket, amivel új jelszót állíthatsz be.</p>
-<form data-f="forgot"><label>E-mail cím<input type="email" name="email" autocomplete="email" required></label>${m}
+<form data-f="forgot"><label>E-mail cím<input type="email" name="email" autocomplete="email" placeholder="E-mail cím" required></label>${m}
 <button class="au-go" type="submit"${busy ? ' disabled' : ''}>LINK KÜLDÉSE</button></form><div class="au-row"><button type="button" class="au-l" data-m="login">Vissza a belépéshez</button></div>`;
     if (mode === 'newpass') return `<h2>ÚJ JELSZÓ</h2><p class="au-s">Add meg az új jelszavad.</p>
-<form data-f="newpass"><label>Új jelszó (legalább 8 karakter)<input type="password" name="pass" minlength="8" autocomplete="new-password" required></label>${m}
+<form data-f="newpass"><label>Új jelszó (legalább 8 karakter)<input type="password" name="pass" minlength="8" autocomplete="new-password" placeholder="Jelszó (legalább 8 karakter)" required></label>${m}
 <button class="au-go" type="submit"${busy ? ' disabled' : ''}>MENTÉS</button></form>`;
     if (mode === 'confirm') return `<h2>E-MAIL</h2><p class="au-s"><b>Nézd meg a leveleidet!</b></p><p class="au-s">Küldtünk egy megerősítő linket az e-mail címedre. Kattints rá, és utána itt be tudsz lépni.</p>${m}
 <button class="au-go" type="button" data-m="login">TOVÁBB A BELÉPÉSHEZ</button>`;
