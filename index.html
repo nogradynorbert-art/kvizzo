@@ -379,7 +379,7 @@ const STORE = (() => {
   const save = () => { s._at = Date.now(); clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }, 150); if (window.CLOUD) window.CLOUD.changed(); };
   const PASS_XP = 500;
   // fiókszint: az első szint 100 XP, utána minden szint 12 XP-vel drágább (a 100. szintig kb. 68 000 XP)
-  const need = lvl => 100 + 12 * (lvl - 1);
+  const need = lvl => 200 + 25 * (lvl - 1);   // fiókszint: kb. 3 meccs az első szintlépés, később egyre több
   // ligák: Bronz 1000-ig, Ezüst 1001–1300, Arany 1301–1700, Platina 1701–2100, Gyémánt 2101–2500, Bajnok 2501 felett
   const LEAGUES = [['Bronz', 0], ['Ezüst', 1001], ['Arany', 1301], ['Platina', 1701], ['Gyémánt', 2101], ['Bajnok', 2501]];
   const league = r => LEAGUES.reduce((a, x) => r >= x[1] ? x[0] : a, 'Bronz');
@@ -425,7 +425,7 @@ const STORE = (() => {
         { id: 'feat6', name: '6 helyes válasz a kiemelt témából', n: 6, gold: 50 }
       ];
       const pick = pool.sort(() => Math.random() - 0.5).slice(0, 3);
-      s.quests = { day, list: pick.map(q => Object.assign({ p: 0, done: false, xp: 50, reward: '+50 XP' }, q)) };
+      s.quests = { day, list: pick.map(q => Object.assign({ p: 0, done: false, xp: 30, reward: '+30 XP' }, q)) };
       save();
     }
     return s.quests.list;
@@ -440,7 +440,7 @@ const STORE = (() => {
         { id: 'w_win5', name: 'Nyerj 5 meccset', n: 5 },
         { id: 'w_correct60', name: 'Adj 60 helyes választ', n: 60 }
       ];
-      s.weekly = { week, list: list.map(q => Object.assign({ p: 0, done: false, xp: 200, gold: 100, reward: '+200 XP' }, q)) };
+      s.weekly = { week, list: list.map(q => Object.assign({ p: 0, done: false, xp: 120, gold: 100, reward: '+120 XP' }, q)) };
       save();
     }
     return s.weekly.list;
@@ -739,6 +739,7 @@ const App = (() => {
     if (name in MUSIC) { if (MUSIC[name]) AUDIO.music(MUSIC[name]); }
     document.getElementById('stage').classList.toggle('lowfx', STORE.s.settings.anim === 'low');
     if (typeof GHUD !== 'undefined') GHUD.sync(name);
+    if (typeof ONLINE !== 'undefined') ONLINE.sync(name);
   }
   // lágy áttűnés: elsötétül, képernyőváltás, majd kivilágosodik
   function fadeGo(name, props, inMs, outMs) {
@@ -22078,7 +22079,7 @@ const ROOM_SEED = [{"id":"R001","t":"Európa fővárosai","tp":"Földrajz","desc
 
 /* ===== Kvízszobák: közösségi szobák, saját szobák, ellenőrzés, értékelés, jutalom ===== */
 const ROOMS = (() => {
-  const MIN_Q = 10, MAX_Q = 30, REWARD_POS = 50, REWARD_GOLD = 500, REWARD_XP = 250;
+  const MIN_Q = 10, MAX_Q = 30, REWARD_POS = 50, REWARD_GOLD = 500, REWARD_XP = 100;
   const REVIEW_SEC = 45;          // próbajáték: ennyi idő után ér véget az ellenőrzés
   const SIM_SEC = 7;              // próbajáték: ennyi másodpercenként játszik valaki a közzétett szobáddal
   const TC = { 'Sport': '#2A6A8A', 'Földrajz': '#3A7A6A', 'Történelem': '#8A5A2A', 'Magyarország': '#8A2A2A', 'Zene': '#7A2A6A', 'Film és sorozat': '#5A3A8A', 'Tudomány és technika': '#2A4A8A', 'Irodalom': '#6A4A2A', 'Természet és állatok': '#4A7A2A', 'Gasztronómia': '#8A6A1A', 'Matematika': '#2A6A5A', 'Vegyes': '#6A5A8A' };
@@ -22898,6 +22899,10 @@ const PCARD = (() => {
 #pcard .pc-pawn{position:absolute;right:-10px;bottom:-6px;width:38px;height:38px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.9))}
 #pcard .pc-id{flex:1;min-width:0}
 #pcard .pc-n{font-family:'Cinzel Decorative',Cinzel,Georgia,serif;font-weight:900;font-size:20px;line-height:1.1;color:#F6D27A;text-shadow:0 2px 0 #3A2406;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-ligatures:none}
+#pcard .pc-on{margin-top:3px;display:flex;align-items:center;gap:6px;font-family:Spectral,Georgia,serif;font-weight:700;font-size:11.5px;color:#B9AE95}
+#pcard .pc-on i{width:8px;height:8px;border-radius:50%;background:#6A6058;box-shadow:0 0 0 1px #120D0A}
+#pcard .pc-on.y{color:#8EE6A0}
+#pcard .pc-on.y i{background:radial-gradient(circle at 35% 30%,#C8FFC8,#3ED65A 55%,#128A2A);box-shadow:0 0 0 1px #120D0A,0 0 6px #3ED65A}
 #pcard .pc-t{margin-top:2px;font-family:Spectral,Georgia,serif;font-style:italic;font-weight:700;font-size:12px;color:#D9C08A}
 #pcard .pc-lg{margin-top:6px;display:flex;align-items:center;gap:6px;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:10px;letter-spacing:.06em;color:#F3E6C8}
 #pcard .pc-lg img{height:24px;width:auto;filter:drop-shadow(0 1px 2px #000)}
@@ -22918,13 +22923,13 @@ const PCARD = (() => {
   }
   function show(i) {
     const m = typeof MATCH !== 'undefined' && MATCH.m; if (!m || !m.players[i]) return;
-    const pl = m.players[i]; paint(pl, ava(pl), data(pl));
+    const pl = Object.assign({}, m.players[i], { seen: { on: true, t: 'Online · épp a meccsben' } }); paint(pl, ava(pl), data(pl));
   }
   // valódi játékos profilja a ranglistáról
   function showProfile(p) {
     const P = p.pub || {}, pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
     const tp = Object.entries(P.topic || {}).sort((x, y) => y[1] - x[1])[0];
-    const pl = { name: String(p.username || '?'), pawn: P.pawn || 'p_kviz', me: false };
+    const pl = { name: String(p.username || '?'), pawn: P.pawn || 'p_kviz', me: false, seen: SEEN_TXT(p.user_id, p.last_seen || p.updated_at) };
     const a = { fr: P.frame ? frameSrc(P.frame) : '', ic: P.icon ? iconSrc(P.icon) : '' };
     const d = { title: P.title || '', lvl: P.lvl || 1, rating: Math.round(p.rating || 1000),
       tiles: [['MECCSEK', STORE.fmt(P.matches || 0)], ['1. HELY', STORE.fmt(P.wins || 0)], ['GYŐZELMI ARÁNY', pct(P.wins || 0, P.matches || 0)], ['PONTOSSÁG', pct(P.correct || 0, P.answered || 0)]],
@@ -22938,7 +22943,7 @@ const PCARD = (() => {
     const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     el.innerHTML = `<div class="pc-p" role="dialog" aria-label="${esc(pl.name)} profilja">
 <div class="pc-top"><div class="pc-av${a.fr ? '' : ' def'}" style="${layers ? 'background:' + layers : ''}">${a.fr && a.ic ? '' : `<span>${esc(pl.name[0].toUpperCase())}</span>`}<img class="pc-pawn" alt="" src="${pawnSrc(pl.pawn)}"></div>
-<div class="pc-id"><div class="pc-n">${esc(pl.name)}${pl.me ? ' (te)' : ''}</div>${d.title ? `<div class="pc-t">${esc(d.title)}</div>` : ''}
+<div class="pc-id"><div class="pc-n">${esc(pl.name)}${pl.me ? ' (te)' : ''}</div>${d.title ? `<div class="pc-t">${esc(d.title)}</div>` : ''}${pl.seen ? `<div class="pc-on${pl.seen.on ? ' y' : ''}"><i></i>${esc(pl.seen.t)}</div>` : ''}
 <div class="pc-lg"><span class="pc-lv">${d.lvl}. SZINT</span><img alt="" src="${ASSET(LG[lg])}"><span>${lg.toUpperCase()} LIGA · ${STORE.fmt(d.rating)}</span></div></div></div>
 <div class="pc-g">${d.tiles.map(([k, v]) => `<div><b>${v}</b><i>${k}</i></div>`).join('')}</div>
 ${d.extra ? `<div class="pc-x2">${d.extra}</div>` : ''}
@@ -23082,7 +23087,7 @@ const CLOUD = (() => {
       sb.auth.onAuthStateChange((ev, session) => {
         const nu = session ? session.user : null;
         if (ev === 'PASSWORD_RECOVERY') { user = nu; emit(); setTimeout(() => AUTHUI.open('newpass'), 50); return; }
-        if (nu && (!user || user.id !== nu.id)) { user = nu; setTimeout(() => afterLogin(), 0); }
+        if (nu && (!user || user.id !== nu.id)) { user = nu; setTimeout(() => { afterLogin().then(seen); presence(); }, 0); }
         else if (!nu && user && ev === 'SIGNED_OUT') { user = null; }
         emit();
       });
@@ -23090,7 +23095,8 @@ const CLOUD = (() => {
       user = data && data.session ? data.session.user : null;
     } catch (e) { lastErr = String(e && e.message || e); }
     ready = true; emit();
-    if (user) await afterLogin();
+    presence();
+    if (user) { await afterLogin(); seen(); }
   }
   const prog = d => d ? `${d.acctLevel || 1}. szint · ${(d.stats && d.stats.matches) || 0} meccs` : '';
   const isEmpty = d => !d || ((d.stats ? d.stats.matches : 0) === 0 && (d.acctLevel || 1) <= 1 && (d.passLevel || 0) === 0);
@@ -23182,7 +23188,7 @@ const CLOUD = (() => {
   async function leaderboard(force) {
     if (!sb) throw new Error('offline');
     if (lbCache && !force && Date.now() - lbAt < 20000) return lbCache;
-    const { data, error } = await sb.from('profiles').select('user_id,username,rating,total_xp,pub').order('rating', { ascending: false }).limit(1000);
+    const { data, error } = await sb.from('profiles').select('*').order('rating', { ascending: false }).limit(1000);
     if (error) throw error;
     lbCache = data || []; lbAt = Date.now(); return lbCache;
   }
@@ -23193,6 +23199,27 @@ const CLOUD = (() => {
     if (error) return true;
     return !data || !data.length || (user && data[0].user_id === user.id);
   }
+  // ---- ki van épp online (valós idejű jelenlét) + utolsó aktivitás mentése
+  let chan = null, chanKey = '', online = new Set(), onlineN = 0;
+  const guestKey = (() => { try { let k = sessionStorage.getItem('kvizzo_gk'); if (!k) { k = 'g-' + Math.random().toString(36).slice(2, 10); sessionStorage.setItem('kvizzo_gk', k); } return k; } catch (e) { return 'g-' + Math.random().toString(36).slice(2, 10); } })();
+  function presence() {
+    if (!sb) return;
+    const key = user ? user.id : guestKey;
+    if (chan && chanKey === key) return;
+    if (chan) { try { sb.removeChannel(chan); } catch (e) {} chan = null; }
+    chanKey = key;
+    try {
+      chan = sb.channel('kvizzo-online', { config: { presence: { key } } });
+      chan.on('presence', { event: 'sync' }, () => { const st = chan.presenceState(); online = new Set(Object.keys(st)); onlineN = online.size; emit(); });
+      chan.subscribe(status => { if (status === 'SUBSCRIBED') chan.track({ at: Date.now() }).catch(() => {}); });
+    } catch (e) {}
+  }
+  async function seen() {
+    if (!sb || !user || document.visibilityState === 'hidden') return;
+    try { await sb.from('profiles').update({ last_seen: new Date().toISOString() }).eq('user_id', user.id); } catch (e) {}
+  }
+  setInterval(seen, 60000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { seen(); presence(); } });
   async function pullIfNewer() {
     if (!sb || !user || dirty || busy) return;
     const cur = (() => { try { return App.cur(); } catch (e) { return ''; } })();
@@ -23222,6 +23249,7 @@ const CLOUD = (() => {
   const redirect = () => location.origin + location.pathname;
   return {
     init, changed, upload, sub: f => subs.push(f), hu, leaderboard, okName, toast: toastG,
+    get onlineCount() { return onlineN; }, isOnline: id => online.has(id),
     get user() { return user; }, get ready() { return ready; }, get enabled() { return on(); }, get dirty() { return dirty; }, get err() { return lastErr; },
     get guest() { try { return localStorage.getItem(GUEST) === '1'; } catch (e) { return false; } },
     setGuest() { try { localStorage.setItem(GUEST, '1'); } catch (e) {} },
@@ -23242,6 +23270,44 @@ const CLOUD = (() => {
   };
 })();
 window.CLOUD = CLOUD;
+
+// „Online” / „Utoljára online: …” felirat egy profilhoz
+window.SEEN_TXT = (id, last) => {
+  if (window.CLOUD && (CLOUD.isOnline(id) || (CLOUD.user && CLOUD.user.id === id))) return { on: true, t: 'Online' };
+  const t = Date.parse(last || ''); if (!t) return { on: false, t: 'Utoljára online: régebben' };
+  const d = Date.now() - t, p2 = n => String(n).padStart(2, '0'), D = new Date(t), hm = `${p2(D.getHours())}:${p2(D.getMinutes())}`;
+  if (d < 120000) return { on: true, t: 'Online' };
+  if (d < 3600000) return { on: false, t: `Utoljára online: ${Math.round(d / 60000)} perce` };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if (t >= +today) return { on: false, t: `Utoljára online: ma ${hm}` };
+  if (t >= +today - 864e5) return { on: false, t: `Utoljára online: tegnap ${hm}` };
+  return { on: false, t: `Utoljára online: ${D.getFullYear()}. ${p2(D.getMonth() + 1)}. ${p2(D.getDate())}.` };
+};
+
+/* ---------- Online játékosok jelzője (főmenü, bal alul) ---------- */
+const ONLINE = (() => {
+  let el = null;
+  function build() {
+    if (el) return;
+    const st = document.createElement('style');
+    st.textContent = `#onl{position:absolute;left:12px;top:352px;z-index:37;display:none;align-items:center;gap:6px;height:26px;padding:0 12px 0 7px;border-radius:13px;background:radial-gradient(circle at 50% 30%,#2E2620,#120D0A 75%);box-shadow:0 0 0 1px #1A1008,0 0 0 2px #C9A04E,0 0 0 3px #4A2C06,0 3px 8px rgba(0,0,0,.7);pointer-events:none}
+#onl.on{display:flex}
+#onl .ob{position:relative;width:18px;height:18px}
+#onl .ob i{position:absolute;right:-2px;bottom:-1px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#C8FFC8,#3ED65A 55%,#128A2A);box-shadow:0 0 0 1.2px #120D0A,0 0 6px #3ED65A;animation:onlP 2s ease-in-out infinite}
+#onl b{font-family:Cinzel,Georgia,serif;font-weight:900;font-size:11px;color:#FFE7A0;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
+#onl span{font-family:Spectral,Georgia,serif;font-weight:700;font-size:10px;color:#C9B48A}
+@keyframes onlP{50%{box-shadow:0 0 0 1.2px #120D0A,0 0 10px 2px #3ED65A}}`;
+    document.head.appendChild(st);
+    el = document.createElement('div'); el.id = 'onl'; el.setAttribute('role', 'status');
+    el.innerHTML = `<div class="ob"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><defs><linearGradient id="onlG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF1C4"/><stop offset=".55" stop-color="#E8B547"/><stop offset="1" stop-color="#9C6516"/></linearGradient></defs><circle cx="9" cy="5.6" r="3.7" fill="url(#onlG)"/><path d="M1.6 17.4 C1.8 12.4 5 10.4 9 10.4 C13 10.4 16.2 12.4 16.4 17.4 Z" fill="url(#onlG)"/></svg><i></i></div><b>0</b><span>online</span>`;
+    document.getElementById('stage').appendChild(el);
+  }
+  function paint() { if (!el) return; const n = Math.max(window.CLOUD && CLOUD.user ? 1 : 0, CLOUD.onlineCount); el.querySelector('b').textContent = STORE.fmt(n); el.setAttribute('aria-label', `${n} játékos online`); }
+  let cur = '';
+  function sync(name) { cur = name; if (!window.CLOUD || !CLOUD.enabled) return; build(); el.classList.toggle('on', name === 'menu'); paint(); }
+  if (window.CLOUD) CLOUD.sub(paint);
+  return { sync };
+})();
 
 /* ---------- Belépő / regisztrációs ablak ---------- */
 const AUTHUI = (() => {
@@ -24800,7 +24866,7 @@ class X_Rang extends DCLogic {
       const lg = leagueOf(e.rating);
       // profilikon: a sajátod a felvett ikon, a többieknél néhányan szintén viselnek egyet
       const ICS = ['assets/15f28b83bca0dde973b0699ae0968fa9.webp', 'assets/daca5a8cc6fb9b94aaac1bb61d1d58d3.webp', 'assets/a281ed3b920957cb2aabc651f9a3423b.webp', 'assets/28cabdeb9bd109b0cce2eaaa33655787.webp', 'assets/be28e46725ac89e003782de5d19690be.webp', 'assets/f8605a2f7db36c417be311aaea290397.webp', 'assets/80057343e699eec0e5677cdee5337761.webp', 'assets/6b9f82c8b943ca1efac20bc251882102.webp', 'assets/87541e3ad51075168c6e888c1ee002d6.webp', 'assets/525498427d431536ee8e2bbaba7bcfce.webp', 'assets/3492091e253129287e4b4ce6fb8168ce.webp', 'assets/6c0fe1fd12af503991b5373e24f57a3c.webp', 'assets/6e85de343201c171717ba1eb216785e2.webp'], MY_ICON = iconSrc(STORE.s.equipped.icon), MY_FRAME = frameSrc(STORE.s.equipped.frame);
-      const hh = [...e.name].reduce((a, c) => a + c.charCodeAt(0), 0), ic = isMe ? MY_ICON : (e.ic || ''), FR = isMe ? MY_FRAME : (e.fr || '');
+      const hh = [...e.name].reduce((a, c) => a + c.charCodeAt(0), 0), ic = isMe ? MY_ICON : (e.ic || ''), FR = '';   // a ranglistán csak az ikon látszik, keret nélkül
       return {
         rank: fmt(e.rank), name: e.name + (isMe ? ' (te)' : ''), value: fmt(e.value) + (tab === 'xp' ? ' XP' : ''), initial: ic ? '' : e.name[0], icon: ic,
         medal: top, medalImg: top ? ['assets/40d1fcfed8746727d9404702a9a5cbcf.webp', 'assets/edac74be8cad62a8138b150f05c21e0a.webp', 'assets/f6fca89b736799d167f61ea86c5f16c6.webp'][e.rank - 1] : '', medalStyle: 'position:absolute;left:2px;top:-3px;width:30px;height:30px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.8))',
