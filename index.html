@@ -23250,30 +23250,35 @@ const AUTHUI = (() => {
   function build() {
     if (el) return;
     const st = document.createElement('style');
-    st.textContent = `#auth{position:fixed;inset:0;z-index:9990;display:none;align-items:center;justify-content:center;overflow-y:auto;background:radial-gradient(ellipse at center,rgba(30,20,8,.9),rgba(4,3,4,.97));cursor:default}
+    st.textContent = `#auth{position:fixed;inset:0;z-index:9990;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse at center,rgba(30,20,8,.88),rgba(4,3,4,.97));cursor:default}
 #auth.on{display:flex;animation:pvF .2s ease-out both}
-#auth .au-w{position:relative;width:min(92vw,440px);max-height:96vh;overflow-y:auto;box-sizing:border-box;margin:auto;padding:18px 22px 16px;border-radius:14px;background:linear-gradient(180deg,#1C1712,#0E0B09);box-shadow:0 0 0 1px #1A1008,0 0 0 3px #C9A04E,0 0 0 4px #5A3A10,0 20px 50px rgba(0,0,0,.8);font-family:Spectral,Georgia,serif;color:#E6D8B8}
-#auth h2{margin:0 0 4px;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:21px;letter-spacing:.04em;color:#F6D27A;text-shadow:0 2px 0 #3A2406}
-#auth .au-s{margin:0 0 12px;text-align:center;font-weight:600;font-size:13.5px;line-height:1.35;color:#C9B48A}
-#auth .au-tabs{display:flex;gap:6px;margin:0 0 12px}
-#auth .au-tabs button{flex:1;height:34px;border:0;border-radius:8px;cursor:pointer;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:12px;letter-spacing:.06em;color:#D9C08A;background:linear-gradient(180deg,#3A3430,#1A1614);box-shadow:0 0 0 1px rgba(201,160,78,.5)}
-#auth .au-tabs button.on{color:#3A2306;background:linear-gradient(180deg,#FFEDB0,#F3C964 40%,#C98A2A)}
-#auth label{display:block;margin:0 0 9px;font-weight:800;font-size:13px;color:#F2DDA4}
-#auth input[type=email],#auth input[type=password],#auth input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:4px;height:40px;padding:0 12px;border:0;border-radius:8px;font-family:Spectral,Georgia,serif;font-weight:700;font-size:16px;color:#FFF1C8;background:#0A0806;box-shadow:inset 0 1px 3px #000,0 0 0 1px rgba(201,160,78,.55);outline:none}
-#auth input:focus{box-shadow:inset 0 1px 3px #000,0 0 0 2px #F2C766}
-#auth .au-ck{display:flex;gap:9px;align-items:flex-start;font-weight:600;font-size:12.5px;line-height:1.35;color:#D9CBA8}
-#auth .au-ck input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#E8B547}
-#auth a,#auth .au-l{color:#FFD56A;cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;font:inherit}
-#auth .au-go{display:block;width:100%;height:44px;margin:6px 0 8px;border:0;border-radius:9px;cursor:pointer;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:15px;letter-spacing:.08em;color:#3A2306;background:linear-gradient(180deg,#FFEDB0,#F3C964 40%,#C98A2A);box-shadow:0 0 0 1px #5A3A10,0 3px 8px rgba(0,0,0,.6)}
-#auth .au-go:disabled{opacity:.55;cursor:wait}
-#auth .au-go.sec{color:#F2DDA4;background:linear-gradient(180deg,#3A3430,#1A1614);box-shadow:0 0 0 1px rgba(201,160,78,.6)}
-#auth .au-m{min-height:18px;margin:0 0 6px;text-align:center;font-weight:700;font-size:13px;color:#FF9A8D}
+#auth .au-w{position:relative;width:min(92vw,460px);box-sizing:border-box;margin:auto;margin-top:max(34px,calc((100vh - 560px) / 2));margin-bottom:16px;padding:24px 8px 4px;border-style:solid;border-width:30px;border-image:url(assets/3b45b85567d89796ad785f4ee700bbe8.webp) 60 fill / 30px stretch;border-color:transparent;font-family:Spectral,Georgia,serif;color:#E6D8B8;filter:drop-shadow(0 18px 30px rgba(0,0,0,.85))}
+#auth .au-in{margin:-30px}
+#auth h2{position:absolute;left:50%;top:-45px;transform:translateX(-50%);margin:0;height:56px;min-width:210px;padding:0 58px;box-sizing:border-box;white-space:nowrap;line-height:57px;text-align:center;border-style:solid;border-width:0 52px;border-color:transparent;border-image:url(assets/15d646ed507cf125d1f654b1a1099b73.webp) 0 70 fill / 0 52px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:23px;letter-spacing:.03em;color:#2A1A08;text-shadow:0 1px 0 rgba(255,236,180,.55);filter:drop-shadow(0 3px 4px rgba(0,0,0,.7))}
+#auth .au-s{margin:4px 0 14px;text-align:center;font-weight:600;font-size:15.5px;line-height:1.35;color:#EADCB8}
+#auth .au-tabs{display:flex;gap:2px;margin:0 0 14px}
+#auth .au-tabs button{flex:1;height:42px;border:0;padding:0;cursor:pointer;background:none;border-style:solid;border-width:0 18px;border-color:transparent;border-image:url(assets/90f9438fbe19b7a479c1ba7f951be1c8.webp) 0 24 fill / 0 18px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:13.5px;letter-spacing:.04em;color:#E8B95A;text-shadow:0 1px 2px #000}
+#auth .au-tabs button.on{border-image-source:url(assets/350e6c9a7cffd464af43c72969b43815.webp);color:#2A1A08;text-shadow:0 1px 0 rgba(255,236,180,.55)}
+#auth label{display:block;margin:0 0 12px;font-weight:800;font-size:15px;color:#F2DDA4}
+#auth input[type=email],#auth input[type=password],#auth input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:6px;height:44px;padding:0 14px;border:1.5px solid #9A7430;border-radius:8px;font-family:Spectral,Georgia,serif;font-weight:700;font-size:16px;color:#FFF1C8;background:#0A0807;box-shadow:inset 0 2px 6px rgba(0,0,0,.8);outline:none}
+#auth input[type=email]:focus,#auth input[type=password]:focus,#auth input[type=text]:focus{border-color:#F2C766;box-shadow:inset 0 2px 6px rgba(0,0,0,.8),0 0 0 2px rgba(242,199,102,.25)}
+#auth .au-ck{display:flex;gap:12px;align-items:flex-start;font-weight:600;font-size:14px;line-height:1.4;color:#E6D8B8}
+#auth .au-ck input{flex:none;-webkit-appearance:none;appearance:none;width:24px;height:24px;margin:1px 0 0;border:1.5px solid #9A7430;border-radius:5px;background:#0A0807;cursor:pointer;display:grid;place-content:center}
+#auth .au-ck input:checked{background:linear-gradient(180deg,#FFEDB0,#E8B547 55%,#B5801F);border-color:#5A3A10}
+#auth .au-ck input:checked::after{content:'';width:6px;height:11px;margin-top:-3px;border:solid #2A1A08;border-width:0 3px 3px 0;transform:rotate(45deg)}
+#auth a,#auth .au-l{color:#F2C766;cursor:pointer;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;font:inherit;font-weight:700}
+#auth .au-go{display:block;width:100%;height:54px;margin:8px 0 12px;border:0;padding:0;cursor:pointer;background:none;border-style:solid;border-width:0 24px;border-color:transparent;border-image:url(assets/54a215b47d0837de163743549c0f9f4e.webp) 0 34 fill / 0 24px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:19px;letter-spacing:.05em;color:#2A1A08;text-shadow:0 1px 0 rgba(255,236,180,.55);filter:drop-shadow(0 3px 5px rgba(0,0,0,.6))}
+#auth .au-go:active{transform:scale(.98)}
+#auth .au-go:disabled{opacity:.6;cursor:wait}
+#auth .au-go.sec{border-image-source:url(assets/90f9438fbe19b7a479c1ba7f951be1c8.webp);border-image-slice:0 24 fill;font-size:15px;color:#E8B95A;text-shadow:0 1px 2px #000}
+#auth .au-m{min-height:20px;margin:0 0 4px;text-align:center;font-weight:700;font-size:14px;color:#FF9A8D}
 #auth .au-m.ok{color:#8EE6A0}
-#auth .au-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700}
-#auth .au-g{margin-top:12px;padding-top:10px;border-top:1px solid rgba(201,160,78,.25);text-align:center;font-size:12.5px;font-weight:600;color:#B9AE95}
+#auth .au-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+#auth .au-g{margin-top:14px;padding-top:12px;border-top:1px solid rgba(201,160,78,.3);text-align:center;font-size:13.5px;font-weight:600;color:#B9AE95}
 #auth .au-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
-#auth .au-cmp div{padding:10px 8px;border-radius:9px;text-align:center;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(201,160,78,.35);font-size:13px;font-weight:700}
-#auth .au-cmp b{display:block;margin-bottom:4px;font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.05em;color:#F2C766}`;
+#auth .au-cmp div{padding:10px 8px;border-radius:9px;text-align:center;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(201,160,78,.4);font-size:14px;font-weight:700}
+#auth .au-cmp b{display:block;margin-bottom:4px;font-family:Cinzel,Georgia,serif;font-size:11.5px;letter-spacing:.05em;color:#F2C766}
+@media (max-height:520px){#auth .au-w{margin-top:40px;padding-top:20px}#auth h2{height:48px;line-height:49px;font-size:20px;top:-41px}#auth .au-s{font-size:13.5px;margin-bottom:10px}#auth .au-tabs{margin-bottom:10px}#auth .au-tabs button{height:36px}#auth label{margin-bottom:8px;font-size:14px}#auth input[type=email],#auth input[type=password],#auth input[type=text]{height:38px;margin-top:4px}#auth .au-go{height:46px;margin:4px 0 8px;font-size:17px}#auth .au-g{margin-top:8px;padding-top:8px}}`;
     document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'auth';
     ['click', 'pointerdown', 'pointerup', 'touchstart', 'keydown', 'keyup'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
@@ -23284,24 +23289,24 @@ const AUTHUI = (() => {
     const m = `<div class="au-m${msgOk ? ' ok' : ''}" role="status" aria-live="polite">${esc(msg)}</div>`;
     const guest = after ? `<div class="au-g">Csak kipróbálnád? <button type="button" class="au-l" data-a="guest">Játék fiók nélkül</button><br>(a haladás csak ezen az eszközön marad meg)</div>` : '';
     const priv = `<button type="button" class="au-l" data-a="priv">Adatkezelési tájékoztató</button>`;
-    if (mode === 'login') return `<h2>Belépés</h2><p class="au-s">Lépj be, és a haladásod minden eszközödön megmarad.</p>${tabs}
+    if (mode === 'login') return `<h2>BELÉPÉS</h2><p class="au-s">Lépj be, és a haladásod minden eszközödön megmarad.</p>${tabs}
 <form data-f="login"><label>E-mail cím<input type="email" name="email" autocomplete="email" required></label>
 <label>Jelszó<input type="password" name="pass" autocomplete="current-password" required></label>${m}
 <button class="au-go" type="submit"${busy ? ' disabled' : ''}>BELÉPÉS</button></form>
 <div class="au-row"><button type="button" class="au-l" data-a="forgot">Elfelejtett jelszó?</button>${priv}</div>${guest}`;
-    if (mode === 'signup') return `<h2>Regisztráció</h2><p class="au-s">Egy perc az egész. Utána a játék magától mentődik a fiókodba.</p>${tabs}
+    if (mode === 'signup') return `<h2>REGISZTRÁCIÓ</h2><p class="au-s">Egy perc az egész. Utána a játék magától mentődik a fiókodba.</p>${tabs}
 <form data-f="signup"><label>Felhasználónév (3–12 karakter, ezt látják a többiek)<input type="text" name="nick" maxlength="12" autocomplete="username" required></label>
 <label>E-mail cím<input type="email" name="email" autocomplete="email" required></label>
 <label>Jelszó (legalább 8 karakter)<input type="password" name="pass" minlength="8" autocomplete="new-password" required></label>
 <label class="au-ck"><input type="checkbox" name="ok" required><span>Elmúltam 16 éves (vagy a szülőm hozzájárult), és elolvastam az <button type="button" class="au-l" data-a="priv">Adatkezelési tájékoztatót</button>.</span></label>${m}
 <button class="au-go" type="submit"${busy ? ' disabled' : ''}>FIÓK LÉTREHOZÁSA</button></form>${guest}`;
-    if (mode === 'forgot') return `<h2>Új jelszó kérése</h2><p class="au-s">Megadod az e-mail címed, és küldünk egy linket, amivel új jelszót állíthatsz be.</p>
+    if (mode === 'forgot') return `<h2>ÚJ JELSZÓ</h2><p class="au-s">Megadod az e-mail címed, és küldünk egy linket, amivel új jelszót állíthatsz be.</p>
 <form data-f="forgot"><label>E-mail cím<input type="email" name="email" autocomplete="email" required></label>${m}
 <button class="au-go" type="submit"${busy ? ' disabled' : ''}>LINK KÜLDÉSE</button></form><div class="au-row"><button type="button" class="au-l" data-m="login">Vissza a belépéshez</button></div>`;
-    if (mode === 'newpass') return `<h2>Új jelszó</h2><p class="au-s">Add meg az új jelszavad.</p>
+    if (mode === 'newpass') return `<h2>ÚJ JELSZÓ</h2><p class="au-s">Add meg az új jelszavad.</p>
 <form data-f="newpass"><label>Új jelszó (legalább 8 karakter)<input type="password" name="pass" minlength="8" autocomplete="new-password" required></label>${m}
 <button class="au-go" type="submit"${busy ? ' disabled' : ''}>MENTÉS</button></form>`;
-    if (mode === 'confirm') return `<h2>Nézd meg a leveleidet!</h2><p class="au-s">Küldtünk egy megerősítő linket az e-mail címedre. Kattints rá, és utána itt be tudsz lépni.</p>${m}
+    if (mode === 'confirm') return `<h2>E-MAIL</h2><p class="au-s"><b>Nézd meg a leveleidet!</b></p><p class="au-s">Küldtünk egy megerősítő linket az e-mail címedre. Kattints rá, és utána itt be tudsz lépni.</p>${m}
 <button class="au-go" type="button" data-m="login">TOVÁBB A BELÉPÉSHEZ</button>`;
     return '';
   }
@@ -23339,7 +23344,7 @@ const AUTHUI = (() => {
   function done() { if (choosing) { pend = true; return; } if (el) el.classList.remove('on'); const cb = after; after = null; if (cb) cb(); }
   function choose(cloudTxt, localTxt, cb) {
     build();
-    el.innerHTML = `<div class="au-w" role="dialog" aria-modal="true"><h2>Két mentést találtunk</h2><p class="au-s">A fiókodban és ezen az eszközön is van haladás. Melyiket tartsuk meg? A másik elvész.</p>
+    el.innerHTML = `<div class="au-w" role="dialog" aria-modal="true"><h2>KÉT MENTÉS</h2><p class="au-s">A fiókodban és ezen az eszközön is van haladás. Melyiket tartsuk meg? A másik elvész.</p>
 <div class="au-cmp"><div><b>A FIÓKODBAN</b>${esc(cloudTxt)}</div><div><b>EZEN AZ ESZKÖZÖN</b>${esc(localTxt)}</div></div>
 <button class="au-go" type="button" data-k="1">A FIÓKBAN LÉVŐT</button><button class="au-go sec" type="button" data-k="0">AZ EZEN AZ ESZKÖZÖN LÉVŐT</button></div>`;
     choosing = true;
