@@ -454,9 +454,9 @@ const STORE = (() => {
     return s.weekly.list;
   }
   // XP hozzáadása: fiókszint (jutalmakkal) + Season Pass (szintenként 500 XP)
-  function addXp(x) {
+  function addXp(x, noRank) {
     const r = { acctUps: 0, passUps: 0, rewards: [] };
-    s.totalXp += x; s.acctXp += x;
+    if (!noRank) s.totalXp += x; s.acctXp += x;
     while (s.acctLevel < 100 && s.acctXp >= need(s.acctLevel)) {
       s.acctXp -= need(s.acctLevel); s.acctLevel++; r.acctUps++;
       const rw = levelReward(s.acctLevel); r.rewards.push(rw);
@@ -21922,8 +21922,10 @@ const MATCH = {
     if (picks[0] === null || picks[0] === undefined || !right[0]) lg.wrong++;
     // értékszám-kérdéspont: jó +1, rossz (vagy nincs válasz) −1, viharkörben ±2
     right.forEach((ok, i) => { m.qp[i] += (ok ? 1 : -1) * (cur.hard ? 2 : 1); });
-    const st = STORE.s.stats; st.answered++; if (right[0]) st.correct++; if (picks[0] != null) st.timeSum += times[0];
-    const tt = st.topic[cur.topic] || (st.topic[cur.topic] = [0, 0]); tt[1]++; if (right[0]) tt[0]++;
+    if (!m.private) {   // a baráti és privát meccsek nem számítanak bele a statisztikába és a ranglistába
+      const st = STORE.s.stats; st.answered++; if (right[0]) st.correct++; if (picks[0] != null) st.timeSum += times[0];
+      const tt = st.topic[cur.topic] || (st.topic[cur.topic] = [0, 0]); tt[1]++; if (right[0]) tt[0]++;
+    }
     STORE.save();
     // lépési sorrend: aki gyorsabban válaszolt, az lép előbb
     m.lastRound = { right, n, hard: cur.hard, picks, order: [0, 1, 2].sort((a, b) => (picks[a] == null ? 99 : times[a]) - (picks[b] == null ? 99 : times[b])) };
@@ -22007,10 +22009,10 @@ const MATCH = {
   quit() {
     const m = this.m; if (!m || m.ended) { App.go('menu'); return; }
     m.ended = true;
-    if (m.net) { NET.leave(); STORE.s.stats.matches++; STORE.save(); App.go('menu', { toast: 'Kiléptél a közös meccsből.' }); return; }
+    if (m.net) { NET.leave(); STORE.save(); App.go('menu', { toast: 'Kiléptél a közös meccsből.' }); return; }
     const S = STORE.s;
     if (!m.private) { S.rating = Math.max(0, S.rating - 30); S.stats.ranked++; S.season.matches++; }
-    S.stats.matches++; S.stats.streak = 0; STORE.today().matches++;
+    if (!m.private) { S.stats.matches++; S.stats.streak = 0; } STORE.today().matches++;
     STORE.save();
     App.go('menu', { toast: m.private ? 'Kiléptél a privát meccsből.' : 'Kiléptél a meccsből: −30 pont. A helyedre robot ült be.' });
   },
@@ -22048,11 +22050,14 @@ const MATCH = {
     else if (place === 1 && !D.firstWin) { D.firstWin = true; firstWin = true; gold += 60; xp += 30; }
     S.rating = Math.max(0, S.rating + rDelta);
     S.gold += gold;
-    const st = S.stats; st.matches++;
-    if (place === 1) { st.wins++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); } else st.streak = 0;
-    if (meFinished) st.finishes++;
-    if (place === 1 && meFinished) st.goalWins++; else if (place === 2) st.place2++; else if (place === 3) st.place3++;
-    st.stormAlone += lg.stormAlone;
+    const st = S.stats;
+    if (!m.private) {
+      st.matches++;
+      if (place === 1) { st.wins++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); } else st.streak = 0;
+      if (meFinished) st.finishes++;
+      if (place === 1 && meFinished) st.goalWins++; else if (place === 2) st.place2++; else if (place === 3) st.place3++;
+      st.stormAlone += lg.stormAlone;
+    }
     if (!m.private) {
       st.ranked++; D.matches++; S.season.matches++;
       const order6 = STORE.LEAGUES.map(x => x[0]), nl = STORE.league(S.rating);
@@ -22060,11 +22065,11 @@ const MATCH = {
     }
     // jelvények
     const badge = id => { if (S.badges.indexOf(id) < 0) { S.badges.push(id); m.newBadges = (m.newBadges || []).concat(id); } };
-    if (place === 1 && !m.practice) badge('first');
+    if (place === 1 && !m.private) badge('first');
     if (m.tutReward) badge('tanonc');
     if (st.matches >= 100) badge('hundred');
     if (st.stormAlone >= 10) badge('storm');
-    if (place === 1 && lg.wrong === 0 && !m.practice) badge('flawless');
+    if (place === 1 && lg.wrong === 0 && !m.private) badge('flawless');
     if ((st.topic['Földrajz'] || [0])[0] >= 500) badge('geo');
     let qx = 0, qg = 0;
     const add = r => { qx += r.xp; qg += r.gold; };
@@ -22081,7 +22086,7 @@ const MATCH = {
       if (lg.stormsRight) add(STORE.questProgress('storm2', lg.stormsRight));
     }
     S.gold += qg;
-    const ups = STORE.addXp(xp + qx);
+    const ups = STORE.addXp(xp + qx, m.private);
     // szintlépés-üzenet a főmenünek
     const lvlGold = ups.rewards.reduce((a, r) => a + r.gold, 0), lvlGems = ups.rewards.reduce((a, r) => a + r.gems, 0);
     if (ups.rewards.length) {
