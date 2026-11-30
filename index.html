@@ -21835,7 +21835,7 @@ const MATCH = {
       const players = [0, 1, 2].map(l => { const g = NET.L2G(l), r = RO[g], pw = PAWN_COL[r.pawn] ? r.pawn : 'p_kviz';
         return Object.assign({ name: l === 0 ? S.name : r.name, short: l === 0 ? S.name : r.name, me: l === 0, pawn: pw, cols: PAWN_COL[pw], pos: 0, dbl: false, rating: r.rating, seat: g },
           r.bot ? { bot: true, skill: r.skill, speed: r.speed, strong: r.strong, weak: r.weak } : (l === 0 ? {} : { remote: true })); });
-      this.m = { private: true, net: true, practice: false, demoEst: false, players, q: 0, qp: [0, 0, 0], used: {}, usedEst: {}, cur: null, topicNext: null, temaPending: null,
+      this.m = { private: !opts.ranked, net: true, practice: false, demoEst: false, players, q: 0, qp: [0, 0, 0], used: {}, usedEst: {}, cur: null, topicNext: null, temaPending: null,
         lastRound: null, finished: [], ended: false, est: null, result: null, room: null, roomUsed: {}, maxQ: 20, estN: 0,
         log: { correct: 0, answered: 0, timeSum: 0, storms: 0, stormsRight: 0, alone: 0, stormAlone: 0, featured: 0, wrong: 0, topicRight: {}, tema: false, geo: 0, sport: 0 } };
       App.go('board', { after: 'start' });
@@ -22009,7 +22009,7 @@ const MATCH = {
   quit() {
     const m = this.m; if (!m || m.ended) { App.go('menu'); return; }
     m.ended = true;
-    if (m.net) { NET.leave(); STORE.save(); App.go('menu', { toast: 'Kiléptél a közös meccsből.' }); return; }
+    if (m.net) { NET.leave(); if (!m.private) { const S0 = STORE.s; S0.rating = Math.max(0, S0.rating - 30); S0.stats.ranked++; S0.season.matches++; S0.stats.matches++; S0.stats.streak = 0; } STORE.save(); App.go('menu', { toast: m.private ? 'Kiléptél a közös meccsből.' : 'Kiléptél a meccsből: −30 pont.' }); return; }
     const S = STORE.s;
     if (!m.private) { S.rating = Math.max(0, S.rating - 30); S.stats.ranked++; S.season.matches++; }
     if (!m.private) { S.stats.matches++; S.stats.streak = 0; } STORE.today().matches++;
@@ -23414,7 +23414,7 @@ const NET = (() => {
     else if (ev === 'est') put('est', p.k, p);
     else if (ev === 'guess') put('guess', p.k + ':' + p.seat, p);
     else if (ev === 'roster' && !host) { lobby = p.list; if (!p.list.some(x => x.key === myKey) && p.list.length >= 3) lobbyCb && lobbyCb({ full: true }); else lobbyCb && lobbyCb({}); }
-    else if (ev === 'start' && !host) begin(p.roster);
+    else if (ev === 'start' && !host) begin(p.roster, p.ranked);
     else if (ev === 'leave') leftSeat(p.seat);
   }
   function leftSeat(seat) {
@@ -23449,7 +23449,7 @@ const NET = (() => {
     });
   }
   function close() { if (chan) { try { sb() && sb().removeChannel(chan); } catch (e) {} } chan = null; active = false; lobbyCb = null; }
-  function hostStart() {
+  function hostStart(ranked) {
     if (!host) return;
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5), tp = STORE.TOPICS;
     const used = new Set(), seats = lobby.slice(0, 3).map(x => Object.assign({}, x));
@@ -23460,27 +23460,86 @@ const NET = (() => {
       seats.push({ key: 'bot' + seats.length, name: names.find(n => !seats.some(s => s.name === n)), pawn, bot: true, rating: Math.max(800, Math.round(r + rnd(-90, 90))),
         skill: rnd(0.52, 0.72), speed: rnd(3.5, 7), strong: pickOne(tp), weak: pickOne(tp) });
     }
-    send('start', { roster: seats });
-    begin(seats);
+    send('start', { roster: seats, ranked: !!ranked });
+    begin(seats, ranked);
   }
-  function begin(seats) {
+  function begin(seats, ranked) {
     roster = seats; mySeat = seats.findIndex(x => x.key === myKey); if (mySeat < 0) { close(); return; }
     L2G = [mySeat].concat([0, 1, 2].filter(g => g !== mySeat)); G2L = []; L2G.forEach((g, l) => G2L[g] = l);
     active = true; reset();
     try { chan.untrack(); } catch (e) {}
     if (window.NETLOBBY) NETLOBBY.hide();
-    MATCH.start({ net: true });
+    if (window.MM) MM.stop(true);
+    MATCH.start({ net: true, ranked: !!ranked });
   }
   return {
     get host() { return host; }, get active() { return active; }, get code() { return code; }, get lobby() { return lobby; }, get myKey() { return myKey; },
     get roster() { return roster; }, L2G: i => L2G[i], G2L: g => G2L[g], isGone: s => gone.has(s),
     create(cb) { const c = mkCode(); open(c, true, cb); return c; },
     join(c, cb) { open(String(c).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(-4), false, cb); },
+    openRoom(c, asHost, cb) { open(c, asHost, cb); }, mkCode,
     send, wait, hostStart, close,
     leave() { if (active) send('leave', { seat: mySeat }); else send('leave', { seat: -1 }); setTimeout(close, 300); }
   };
 })();
 window.NET = NET;
+
+/* ---------- Nyilvános meccs: párosítás valódi játékosokkal (várólista) ---------- */
+// Aki a „Játék” gombot megnyomja, bekerül a közös várólistába. A legrégebben várakozó szervezi a meccset:
+// ha összejön 3 játékos, azonnal indul; ha 20 mp alatt nem, a hiányzó helyekre robot ül.
+const MM = (() => {
+  const WAIT = 20000;
+  let chan = null, myKey = '', myAt = 0, list = [], upd = null, tick = null, formed = false, onAlone = null;
+  const sb = () => window.CLOUD && CLOUD.client;
+  function others() { return list.filter(x => x.key !== myKey); }
+  function refresh() {
+    if (!chan || formed) return;
+    const st = chan.presenceState(), all = [];
+    Object.values(st).forEach(arr => arr.forEach(x => all.push(x)));
+    const seen = new Set(); list = all.filter(x => !seen.has(x.key) && seen.add(x.key)).sort((a, b) => a.at - b.at || (a.key < b.key ? -1 : 1));
+    const meIdx = list.findIndex(x => x.key === myKey); if (meIdx < 0) return;
+    const group = list.slice(0, 3), iAmHost = list[0].key === myKey;
+    upd && upd(group.filter(x => x.key !== myKey));
+    if (!iAmHost) return;
+    if (group.length >= 3) form(group);
+    else if (Date.now() - myAt >= WAIT) { if (group.length >= 2) form(group); else alone(); }
+  }
+  function form(group) {
+    if (formed) return; formed = true;
+    const code = 'Q' + NET.mkCode().slice(1);
+    chan.send({ type: 'broadcast', event: 'match', payload: { code, keys: group.map(x => x.key) } }).catch(() => {});
+    const want = group.length;
+    leaveQueue();
+    NET.openRoom(code, true, r => {
+      if (r.err) { CLOUD.toast('Nem sikerült a meccset létrehozni.'); return; }
+      if (NET.active) return;
+      if (NET.lobby.length >= want) { clearTimeout(form.t); NET.hostStart(true); }
+    });
+    form.t = setTimeout(() => { if (!NET.active) NET.hostStart(true); }, 6000);
+  }
+  function alone() { if (formed) return; formed = true; leaveQueue(); onAlone && onAlone(); }
+  function leaveQueue() { clearInterval(tick); if (chan) { try { chan.untrack(); sb().removeChannel(chan); } catch (e) {} } chan = null; }
+  function start(update, aloneCb) {
+    stop();
+    const c = sb(); if (!c) return false;
+    upd = update; onAlone = aloneCb; formed = false; myKey = 'm' + Math.random().toString(36).slice(2, 10); myAt = Date.now(); list = [];
+    const S = STORE.s;
+    chan = c.channel('kvz-queue', { config: { broadcast: { self: false }, presence: { key: myKey } } });
+    chan.on('presence', { event: 'sync' }, refresh);
+    chan.on('broadcast', { event: 'match' }, m => {
+      const p = m.payload || {}; if (formed || !p.keys || p.keys.indexOf(myKey) < 0) return;
+      formed = true; leaveQueue();
+      NET.openRoom(p.code, false, () => {});
+      setTimeout(() => { if (!NET.active && formed) { NET.close(); start(upd, onAlone); } }, 15000);   // ha nem indult el, vissza a várólistára
+    });
+    chan.subscribe(st => { if (st === 'SUBSCRIBED') chan.track({ key: myKey, name: S.name, pawn: S.equipped.pawn || 'p_kviz', rating: Math.round(S.rating || 1000), at: myAt }).catch(() => {}); });
+    tick = setInterval(refresh, 1000);
+    return true;
+  }
+  function stop(keepRoom) { leaveQueue(); if (!keepRoom && !NET.active) NET.close(); formed = false; upd = null; }
+  return { start, stop };
+})();
+window.MM = MM;
 
 /* ---------- Barátokkal ablak (szoba létrehozása / csatlakozás kóddal) ---------- */
 const NETLOBBY = (() => {
@@ -23767,7 +23826,7 @@ class ResultScreen extends DCLogic {
       levelUp: lvlUp, lvlUpTxt: acctUp ? `▲ ${Aa.acctLevel}. SZINT` : `▲ ${Aa.passLevel}. SZINT`,
       replay: () => { AUDIO.unlock(); this.run(true); },
       home: () => { SND('ui_click'); App.go(m.private && !m.net ? 'friends' : 'menu'); },
-      again: () => { SND('ui_play', 0.85); if (m.net) { App.go('menu'); setTimeout(() => NETLOBBY.open(), 400); } else if (m.private) App.go('friends', { tab: 'lobby', room: m.room ? m.room.id : null }); else App.go('menu', { play: true }); }
+      again: () => { SND('ui_play', 0.85); if (m.net && !m.private) App.go('menu', { play: true }); else if (m.net) { App.go('menu'); setTimeout(() => NETLOBBY.open(), 400); } else if (m.private) App.go('friends', { tab: 'lobby', room: m.room ? m.room.id : null }); else App.go('menu', { play: true }); }
     };
   }
 }
@@ -23785,7 +23844,7 @@ class MenuScreen extends DCLogic {
     const news = STORE.s.news || []; if (news.length && !this.state.toast) { this.state.toast = news.join('\n'); this.state.toastLong = true; STORE.s.news = []; STORE.save(); }
   }
   componentDidMount() { if (this.props.play) setTimeout(() => this.play(), 400); if (this.state.toast) this.later(() => this.setState({ toast: '' }), this.state.toastLong ? 6500 : 3200); }
-  componentWillUnmount() { this.clearAll(); }
+  componentWillUnmount() { this.dead = true; this.clearAll(); if (window.MM && !NET.active) MM.stop(); }
   clearAll() { (this.timers || []).forEach(clearTimeout); this.timers = []; clearInterval(this.iv); }
   later(fn, ms) { this.timers = this.timers || []; this.timers.push(setTimeout(fn, ms)); }
   toast(t) { const n = this.state.toastN + 1; this.setState({ toast: t, toastN: n, toastLong: false }); this.later(() => { if (this.state.toastN === n) this.setState({ toast: '' }); }, 2600); }
@@ -23795,6 +23854,23 @@ class MenuScreen extends DCLogic {
     this.setState({ mm: true, found: 0, t0, now: t0, count: 0 });
     this.iv = setInterval(() => this.setState({ now: Date.now() }), 250);
     SND('ui_play', 0.85);
+    if (window.MM && window.CLOUD && CLOUD.enabled && CLOUD.client) {   // valódi játékosok keresése
+      const ok = MM.start(found => {
+        if (this.dead) return;
+        const prev = this.state.found;
+        found.slice(0, 2).forEach((x, i) => { this.names[i] = x.name; this.pawns[i] = PAWN_COL[x.pawn] ? x.pawn : 'p_kviz'; this.rat[i] = x.rating; });
+        if (found.length > prev) SND('mm_found');
+        if (found.length !== prev) this.setState({ found: found.length });
+      }, () => {   // senki más nem keres: robotok ellen indul
+        if (this.dead) return;
+        clearInterval(this.iv);
+        const f = this.state.found;
+        if (f < 1) this.later(() => { this.setState({ found: 1 }); SND('mm_found'); }, 200);
+        if (f < 2) this.later(() => { this.setState({ found: 2 }); SND('mm_found'); }, 700);
+        this.later(() => MATCH.start({ names: this.names, pawns: this.pawns }), 1600);
+      });
+      if (ok) return;
+    }
     this.later(() => { this.setState({ found: 1 }); SND('mm_found'); }, 1500 + Math.random() * 900);
     this.later(() => { this.setState({ found: 2 }); SND('mm_found'); }, 3000 + Math.random() * 600);
     this.later(() => { clearInterval(this.iv); this.setState({ count: 3 }); SND('mm_tick', 0.9); }, 3900);
@@ -23803,7 +23879,7 @@ class MenuScreen extends DCLogic {
     this.later(() => { this.setState({ count: -1 }); }, 6900);
     this.later(() => MATCH.start({ names: this.names, pawns: this.pawns }), 7300);
   }
-  cancel() { this.clearAll(); SND('ui_cancel'); this.setState({ mm: false, found: 0, count: 0 }); }
+  cancel() { this.clearAll(); if (window.MM) MM.stop(); SND('ui_cancel'); this.setState({ mm: false, found: 0, count: 0 }); }
   /*LEAFJS*/
   leafVals() {
     if (this._lf) return this._lf;
