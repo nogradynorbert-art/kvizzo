@@ -21834,7 +21834,7 @@ const MATCH = {
       const RO = NET.roster;
       const players = [0, 1, 2].map(l => { const g = NET.L2G(l), r = RO[g], pw = PAWN_COL[r.pawn] ? r.pawn : 'p_kviz';
         return Object.assign({ name: l === 0 ? S.name : r.name, short: l === 0 ? S.name : r.name, me: l === 0, pawn: pw, cols: PAWN_COL[pw], pos: 0, dbl: false, rating: r.rating, seat: g },
-          r.bot ? { bot: true, skill: r.skill, speed: r.speed, strong: r.strong, weak: r.weak } : (l === 0 ? {} : { remote: true })); });
+          r.bot ? { bot: true, skill: r.skill, speed: r.speed, strong: r.strong, weak: r.weak } : (l === 0 ? {} : { remote: true, frame: r.frame || '', icon: r.icon || '', effect: r.effect || '' })); });
       this.m = { private: !opts.ranked, net: true, practice: false, demoEst: false, players, q: 0, qp: [0, 0, 0], used: {}, usedEst: {}, cur: null, topicNext: null, temaPending: null,
         lastRound: null, finished: [], ended: false, est: null, result: null, room: null, roomUsed: {}, maxQ: 20, estN: 0,
         log: { correct: 0, answered: 0, timeSum: 0, storms: 0, stormsRight: 0, alone: 0, stormAlone: 0, featured: 0, wrong: 0, topicRight: {}, tema: false, geo: 0, sport: 0 } };
@@ -22315,6 +22315,17 @@ const FA_CLS = e => ({ e_spark: 'fa fa-spark', e_frost: 'fa fa-frost', e_flame: 
 const WIN_TRIAL = true;   // próbaidőszak: a győzelmi effekt bármelyik helyezésnél látszik, hogy kipróbálható legyen   // állandó effekt-aura a saját bábun
 const vib = ms => { try { if (STORE.s.settings.vibrate && navigator.vibrate) navigator.vibrate(ms); } catch (e) {} };
 const nm = p => p.me ? 'Te' : p.name;
+// minden játékosnak saját, jól elkülönülő jelölőszíne van (azonos bábu vagy kezdőbetű esetén is)
+const SEAT_COLS = [['#BFE4FF', '#1E7BE0', '#0A2A5C'], ['#FFB3A6', '#D8321E', '#4A0A06'], ['#B8F5B0', '#1EA83A', '#0A3A14']];
+const seatCol = (p, i) => SEAT_COLS[(p && p.seat != null ? p.seat : i) % 3];
+const effOf = p => p.me ? (STORE.s.equipped.effect || '') : (p.effect || '');
+const avaOf = pl => {
+  if (pl.me) return { fr: frameSrc(STORE.s.equipped.frame), ic: iconSrc(STORE.s.equipped.icon) };
+  if (pl.remote) return { fr: frameSrc(pl.frame), ic: iconSrc(pl.icon) };
+  const BOT_FR = ['f_bronz', 'f_zafir', 'f_ametiszt', 'f_lomb', 'f_tudos', 'f_szuret', ''], BOT_IC = Object.keys(ICON_IMG).filter(k => k !== 'i_legenda');
+  const hh = [...pl.name].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+  return { fr: frameSrc(BOT_FR[hh % BOT_FR.length]), ic: hh % 4 === 0 ? '' : iconSrc(BOT_IC[(hh >> 3) % BOT_IC.length]) };
+};
 
 /* ---------- Játéktábla ---------- */
 class BoardScreen extends DCLogic {
@@ -22416,7 +22427,8 @@ class BoardScreen extends DCLogic {
   }
   // a bábuk egymás után lépnek (a gyorsabb válaszoló kezd), mindegyik mezőnként, kis ugrással
   walk(from, to, done, order) {
-    const fx = STORE.s.equipped.effect === 'e_villam', fx2 = ['e_spark', 'e_frost', 'e_flame', 'e_gold', 'e_leaf'].indexOf(STORE.s.equipped.effect) >= 0 ? STORE.s.equipped.effect : '', cur = from.slice();
+    const PL = MATCH.m.players, FX2 = ['e_spark', 'e_frost', 'e_flame', 'e_gold', 'e_leaf'], cur = from.slice();
+    const fxOf = i => effOf(PL[i]) === 'e_villam', fx2Of = i => FX2.indexOf(effOf(PL[i])) >= 0 ? effOf(PL[i]) : '';
     const queue = (order || [0, 1, 2]).filter(i => to[i] !== from[i]);
     const next = () => {
       if (!queue.length) { this.setState({ moved: [false, false, false] }); done && done(); return; }
@@ -22426,10 +22438,11 @@ class BoardScreen extends DCLogic {
         this.hopK = (this.hopK || 0) + 1;
         const mv = [false, false, false]; mv[i] = true;
         this.setState({ pos: cur.slice(), moved: mv });
-        const own = i === 0 && (fx || fx2) && to[i] > from[i];
-        if (!own) SND(to[i] > from[i] ? 'step' : 'back', 0.75);   // effektnél a saját előrelépés hangja az effekt hangja
-        if (i === 0 && fx) { const snap = cur.slice(); this.later(() => this.zap(snap, 0), 360); }
-        if (i === 0 && fx2 && to[i] > from[i]) { const snap = cur.slice(); this.later(() => this.fxStep(fx2, snap, 0), 330); }
+        const fx = fxOf(i), fx2 = fx2Of(i);
+        const own = (fx || fx2) && to[i] > from[i];
+        if (!own) SND(to[i] > from[i] ? 'step' : 'back', 0.75);   // effektnél az előrelépés hangja az effekt hangja
+        if (fx) { const snap = cur.slice(); this.later(() => this.zap(snap, i), 360); }
+        if (fx2 && to[i] > from[i]) { const snap = cur.slice(); this.later(() => this.fxStep(fx2, snap, i), 330); }
         this.later(cur[i] !== to[i] ? tick : () => { this.setState({ moved: [false, false, false] }); this.later(next, 420); }, 640);
       };
       tick();
@@ -22520,14 +22533,14 @@ class BoardScreen extends DCLogic {
       const [cx, cy] = C[Math.max(0, Math.min(15, p))];
       const same = s.pos.filter(x => x === p).length > 1;
       const grp = [0, 1, 2].filter(j => s.pos[j] === p), gi = grp.indexOf(i), gn = grp.length; const ox = gn === 3 ? [-25, 0, 25][gi] : gn === 2 ? [-22, 22][gi] : 0, oy = gn === 3 ? [7, -17, 7][gi] : 0, back = gn === 3 && gi === 1;
-      const [hi, mid, lo] = P[i].cols;
+      const [hi, mid, lo] = seatCol(P[i], i);
       return {
         cls: 'kv-pawn' + (s.moved[i] ? ((this.hopK || 0) % 2 ? ' hop' : ' hop2') : '') + (s.drop ? ' kv-drop' : ''), aria: `${nm(P[i])}: ${p}. mező`, initial: P[i].name[0].toUpperCase(),
         style: `position:absolute;left:${cx - 25 + ox}px;top:${cy - 27 + oy}px;width:50px;height:50px;z-index:${back ? 3 : P[i].me ? 7 : 4 + i};animation-delay:${[0, 0.12, 0.24][i]}s${s.intro ? ';opacity:0' : ''}`,
         coin: 'position:relative;width:50px;height:50px', img: pawnSrc(P[i].pawn),
-        vz: P[i].me && STORE.s.equipped.effect === 'e_villam' ? Object.assign({ box: `left:-25px;top:-25px;width:100px;height:100px;--pw:url(${silSrc(P[i].pawn)})` }, this._vzA || (this._vzA = this.vzAura(7))) : null,
-        fa: P[i].me ? FA_CLS(STORE.s.equipped.effect) : '', faImg: `--pw:url(${silSrc(P[i].pawn)})`,
-        imgSt: `width:50px;height:50px;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,.7)) drop-shadow(0 0 ${P[i].me ? 9 : 5}px ${mid})`,
+        vz: effOf(P[i]) === 'e_villam' ? Object.assign({ box: `left:-25px;top:-25px;width:100px;height:100px;--pw:url(${silSrc(P[i].pawn)})` }, (this._vzA = this._vzA || {})[i] || (this._vzA[i] = this.vzAura(7 + i))) : null,
+        fa: FA_CLS(effOf(P[i])), faImg: `--pw:url(${silSrc(P[i].pawn)})`,
+        imgSt: `width:50px;height:50px;display:block;filter:drop-shadow(0 5px 5px rgba(0,0,0,.7)) drop-shadow(0 0 2px ${mid}) drop-shadow(0 0 ${P[i].me ? 7 : 5}px ${mid})`,
         tag: `position:absolute;right:-3px;bottom:-2px;width:17px;height:17px;border-radius:50%;box-sizing:border-box;border:1.5px solid ${P[i].me ? '#FFF0C0' : '#E8C26A'};background:radial-gradient(circle at 35% 30%, ${hi}, ${mid} 60%, ${lo});display:flex;align-items:center;justify-content:center;font-family:Spectral,Georgia,serif;font-weight:800;font-size:9.5px;line-height:1;color:#FFFFFF;text-shadow:0 1px 1px rgba(0,0,0,.8);box-shadow:0 1px 3px rgba(0,0,0,.7)`
       };
     });
@@ -22541,21 +22554,16 @@ class BoardScreen extends DCLogic {
     const nextStorm = m.ended ? 'A MECCS\nVÉGET ÉRT' : ((m.q + 1) % 5 === 0 ? 'KÖVETKEZŐ KÉRDÉS:\nVIHARKÖR' : `VIHARKÖR A ${ns}.\nKÉRDÉSNÉL`);
     const order = [0, 1, 2].sort((a, b) => s.pos[b] - s.pos[a] || a - b);
     // Állás: a játékosok profilikonja a beállított keretével, alatta a név (hosszabb név is kifér, két sorban), legalul a helyezés a pályán
-    const BOT_FR = ['f_bronz', 'f_zafir', 'f_ametiszt', 'f_lomb', 'f_tudos', 'f_szuret', ''], BOT_IC = Object.keys(ICON_IMG).filter(k => k !== 'i_legenda');
-    const ava = pl => {
-      if (pl.me) return { fr: frameSrc(STORE.s.equipped.frame), ic: iconSrc(STORE.s.equipped.icon) };
-      const hh = [...pl.name].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
-      return { fr: frameSrc(BOT_FR[hh % BOT_FR.length]), ic: hh % 4 === 0 ? '' : iconSrc(BOT_IC[(hh >> 3) % BOT_IC.length]) };
-    };
+    const ava = avaOf;
     const ranking = order.map((i, r) => {
-      const a = ava(P[i]), me = !!P[i].me, c = P[i].cols, nm = P[i].name;
+      const a = ava(P[i]), me = !!P[i].me, c = seatCol(P[i], i), nm = P[i].name;
       // keretes ikon: keret + belső sötét korong (+ ikon); keret nélkül a CSS rajzol szabályos arany érmét (.def)
       const layers = a.fr ? [`url(${a.fr}) center / 100% 100% no-repeat`, a.ic && `url(${a.ic}) center / 60% no-repeat`,
         `radial-gradient(circle, rgba(14,18,30,.95) 0 31%, rgba(0,0,0,0) 33%)`].filter(Boolean).join(', ') : 'none';
       return {
         place: String(r + 1), name: nm, pos: s.pos[i] >= 15 ? 'CÉL' : `${s.pos[i]}/15`,
         ini: a.ic ? '' : nm[0].toUpperCase(),
-        ist: !a.fr && a.ic ? `width:26px;height:26px;background:url(${a.ic}) center / contain no-repeat` : '',
+        ist: !a.fr && a.ic ? `width:26px;height:26px;background:url(${a.ic}) center / contain no-repeat` : a.ic ? '' : `color:${c[0]};text-shadow:0 0 6px ${c[1]},0 1px 2px #000`,
         nst: (w => `font-size:${w > 9 ? Math.max(7.5, 12 * 9 / w).toFixed(1) : 12}px`)(Math.max(...nm.split(/\s+/).map(x => x.length))),
         col: `top:${18 + r * 42}px`, cls: 'kv-st-c' + (me ? ' me' : '') + (a.fr ? '' : ' def') + ((s.emos || []).some(e => e.who === i) ? ' emo-on' : ''),
         av: `background:${layers}`, open: () => PCARD.show(i), aria: `${nm} profiljának megnyitása`,
@@ -22945,12 +22953,7 @@ const PCARD = (() => {
   const LG = { 'Bronz': 'a2322b56e551f12d31a0a13ba85007df', 'Ezüst': '97b8fb0d3883caee6ddeb12f73f5a3bc', 'Arany': 'b051702ec9c515b90b395d0e8eeadc1a', 'Platina': 'f5abbb4a9de44acfa4dcf90baa2ca7e2', 'Gyémánt': 'e76de3cafb7aaeb6fc856b27a68a5bbf', 'Bajnok': 'a574f62dc36a8543b166cee6e958ca2a' };
   const BOT_TITLES = ['Kvízkedvelő', 'Tudásvadász', 'Okoska', 'Kvízmester', 'Lexikon', 'Bölcs bagoly', 'Villámeszű', 'Tudós'];
   const hash = n => [...n].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
-  function ava(pl) {
-    if (pl.me) return { fr: frameSrc(STORE.s.equipped.frame), ic: iconSrc(STORE.s.equipped.icon) };
-    const BOT_FR = ['f_bronz', 'f_zafir', 'f_ametiszt', 'f_lomb', 'f_tudos', 'f_szuret', ''], BOT_IC = Object.keys(ICON_IMG).filter(k => k !== 'i_legenda');
-    const hh = hash(pl.name);
-    return { fr: frameSrc(BOT_FR[hh % BOT_FR.length]), ic: hh % 4 === 0 ? '' : iconSrc(BOT_IC[(hh >> 3) % BOT_IC.length]) };
-  }
+  function ava(pl) { return avaOf(pl); }
   function data(pl) {
     const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
     if (pl.me) {
@@ -23431,7 +23434,7 @@ const NET = (() => {
   }
   const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const mkCode = () => Array.from({ length: 4 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
-  function me() { const S = STORE.s; return { key: myKey, name: S.name, pawn: S.equipped.pawn || 'p_kviz', rating: Math.round(S.rating || 1000), at: Date.now() }; }
+  function me() { const S = STORE.s, E = S.equipped || {}; return { key: myKey, name: S.name, pawn: E.pawn || 'p_kviz', frame: E.frame || '', icon: E.icon || '', effect: E.effect || '', rating: Math.round(S.rating || 1000), at: Date.now() }; }
   function open(c, asHost, cb) {
     close(); reset();
     const c2 = sb(); if (!c2) { cb && cb({ err: 'offline' }); return; }
@@ -23456,7 +23459,7 @@ const NET = (() => {
     if (!host) return;
     const names = BOT_NAMES.slice().sort(() => Math.random() - .5), tp = STORE.TOPICS;
     const used = new Set(), seats = lobby.slice(0, 3).map(x => Object.assign({}, x));
-    seats.forEach((x, i) => { if (used.has(x.pawn) && i > 0) x.pawn = Object.keys(PAWN_COL).filter(k => !used.has(k))[Math.floor(Math.random() * 8)]; used.add(x.pawn); });
+    seats.forEach(x => used.add(x.pawn));   // mindenki a saját választott bábujával játszik, azonos bábunál a színes jelölés különbözteti meg
     while (seats.length < 3) {
       const pawn = Object.keys(PAWN_COL).filter(k => !used.has(k)).sort(() => Math.random() - .5)[0]; used.add(pawn);
       const r = seats[0].rating;
@@ -23535,7 +23538,7 @@ const MM = (() => {
       NET.openRoom(p.code, false, () => {});
       setTimeout(() => { if (!NET.active && formed) { NET.close(); start(upd, onAlone); } }, 15000);   // ha nem indult el, vissza a várólistára
     });
-    chan.subscribe(st => { if (st === 'SUBSCRIBED') chan.track({ key: myKey, name: S.name, pawn: S.equipped.pawn || 'p_kviz', rating: Math.round(S.rating || 1000), at: myAt }).catch(() => {}); });
+    chan.subscribe(st => { if (st === 'SUBSCRIBED') chan.track({ key: myKey, name: S.name, pawn: S.equipped.pawn || 'p_kviz', frame: S.equipped.frame || '', icon: S.equipped.icon || '', effect: S.equipped.effect || '', rating: Math.round(S.rating || 1000), at: myAt }).catch(() => {}); });
     tick = setInterval(refresh, 1000);
     return true;
   }
