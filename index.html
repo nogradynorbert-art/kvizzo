@@ -50,8 +50,9 @@ input{-webkit-user-select:text;user-select:text}
 <style id="screen-css"></style>
 <div id="stage"><div id="screen"></div></div>
 <div id="rotate"><svg width="64" height="64" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" fill="none" stroke="#F2C766" stroke-width="1.6"/><circle cx="12" cy="18.5" r="1" fill="#F2C766"/></svg><div>Fordítsd el a telefont fekvő helyzetbe</div></div>
-<div id="start"><img src="assets/7ecf5d42ad8041304e1e0b12beb3fa42.webp" alt="Kvizzo" style="width:min(62vw,440px);height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.8)) drop-shadow(0 0 22px rgba(255,190,80,.35))"><div class="s">KOPPINTS A KEZDÉSHEZ</div><div class="n">Próbajáték 2 robot ellen. A haladásod ebben a böngészőben folyamatosan mentődik, kilépés után is megmarad. Hanggal a legjobb!</div><div class="sv"><button class="r" id="saveBtn" type="button">Mentés letöltése</button><button class="r" id="loadBtn" type="button">Mentés betöltése</button><button class="r" id="resetBtn" type="button">Haladás törlése és újrakezdés</button></div><button type="button" id="privBtn" class="pvl">Adatkezelési tájékoztató</button><input type="file" id="loadFile" accept=".json,application/json" style="display:none"></div>
+<div id="start"><img src="assets/7ecf5d42ad8041304e1e0b12beb3fa42.webp" alt="Kvizzo" style="width:min(62vw,440px);height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.8)) drop-shadow(0 0 22px rgba(255,190,80,.35))"><div class="s">KOPPINTS A KEZDÉSHEZ</div><div class="n">Próbajáték 2 robot ellen. Lépj be vagy regisztrálj, és a haladásod automatikusan a fiókodba mentődik. Hanggal a legjobb!</div><div class="sv"><button class="r" id="saveBtn" type="button">Mentés letöltése</button><button class="r" id="loadBtn" type="button">Mentés betöltése</button><button class="r" id="resetBtn" type="button">Haladás törlése és újrakezdés</button></div><button type="button" id="privBtn" class="pvl">Adatkezelési tájékoztató</button><input type="file" id="loadFile" accept=".json,application/json" style="display:none"></div>
 <script>(function(global,factory){typeof exports==="object"&&typeof module!=="undefined"?module.exports=factory():typeof define==="function"&&define.amd?define(factory):(global=global||self,global.morphdom=factory())})(this,function(){"use strict";var DOCUMENT_FRAGMENT_NODE=11;function morphAttrs(fromNode,toNode){var toNodeAttrs=toNode.attributes;var attr;var attrName;var attrNamespaceURI;var attrValue;var fromValue;if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE||fromNode.nodeType===DOCUMENT_FRAGMENT_NODE){return}for(var i=toNodeAttrs.length-1;i>=0;i--){attr=toNodeAttrs[i];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;attrValue=attr.value;if(attrNamespaceURI){attrName=attr.localName||attrName;fromValue=fromNode.getAttributeNS(attrNamespaceURI,attrName);if(fromValue!==attrValue){if(attr.prefix==="xmlns"){attrName=attr.name}fromNode.setAttributeNS(attrNamespaceURI,attrName,attrValue)}}else{fromValue=fromNode.getAttribute(attrName);if(fromValue!==attrValue){fromNode.setAttribute(attrName,attrValue)}}}var fromNodeAttrs=fromNode.attributes;for(var d=fromNodeAttrs.length-1;d>=0;d--){attr=fromNodeAttrs[d];attrName=attr.name;attrNamespaceURI=attr.namespaceURI;if(attrNamespaceURI){attrName=attr.localName||attrName;if(!toNode.hasAttributeNS(attrNamespaceURI,attrName)){fromNode.removeAttributeNS(attrNamespaceURI,attrName)}}else{if(!toNode.hasAttribute(attrName)){fromNode.removeAttribute(attrName)}}}}var range;var NS_XHTML="http://www.w3.org/1999/xhtml";var doc=typeof document==="undefined"?undefined:document;var HAS_TEMPLATE_SUPPORT=!!doc&&"content"in doc.createElement("template");var HAS_RANGE_SUPPORT=!!doc&&doc.createRange&&"createContextualFragment"in doc.createRange();function createFragmentFromTemplate(str){var template=doc.createElement("template");template.innerHTML=str;return template.content.childNodes[0]}function createFragmentFromRange(str){if(!range){range=doc.createRange();range.selectNode(doc.body)}var fragment=range.createContextualFragment(str);return fragment.childNodes[0]}function createFragmentFromWrap(str){var fragment=doc.createElement("body");fragment.innerHTML=str;return fragment.childNodes[0]}function toElement(str){str=str.trim();if(HAS_TEMPLATE_SUPPORT){return createFragmentFromTemplate(str)}else if(HAS_RANGE_SUPPORT){return createFragmentFromRange(str)}return createFragmentFromWrap(str)}function compareNodeNames(fromEl,toEl){var fromNodeName=fromEl.nodeName;var toNodeName=toEl.nodeName;var fromCodeStart,toCodeStart;if(fromNodeName===toNodeName){return true}fromCodeStart=fromNodeName.charCodeAt(0);toCodeStart=toNodeName.charCodeAt(0);if(fromCodeStart<=90&&toCodeStart>=97){return fromNodeName===toNodeName.toUpperCase()}else if(toCodeStart<=90&&fromCodeStart>=97){return toNodeName===fromNodeName.toUpperCase()}else{return false}}function createElementNS(name,namespaceURI){return!namespaceURI||namespaceURI===NS_XHTML?doc.createElement(name):doc.createElementNS(namespaceURI,name)}function moveChildren(fromEl,toEl){var curChild=fromEl.firstChild;while(curChild){var nextChild=curChild.nextSibling;toEl.appendChild(curChild);curChild=nextChild}return toEl}function syncBooleanAttrProp(fromEl,toEl,name){if(fromEl[name]!==toEl[name]){fromEl[name]=toEl[name];if(fromEl[name]){fromEl.setAttribute(name,"")}else{fromEl.removeAttribute(name)}}}var specialElHandlers={OPTION:function(fromEl,toEl){var parentNode=fromEl.parentNode;if(parentNode){var parentName=parentNode.nodeName.toUpperCase();if(parentName==="OPTGROUP"){parentNode=parentNode.parentNode;parentName=parentNode&&parentNode.nodeName.toUpperCase()}if(parentName==="SELECT"&&!parentNode.hasAttribute("multiple")){if(fromEl.hasAttribute("selected")&&!toEl.selected){fromEl.setAttribute("selected","selected");fromEl.removeAttribute("selected")}parentNode.selectedIndex=-1}}syncBooleanAttrProp(fromEl,toEl,"selected")},INPUT:function(fromEl,toEl){syncBooleanAttrProp(fromEl,toEl,"checked");syncBooleanAttrProp(fromEl,toEl,"disabled");if(fromEl.value!==toEl.value){fromEl.value=toEl.value}if(!toEl.hasAttribute("value")){fromEl.removeAttribute("value")}},TEXTAREA:function(fromEl,toEl){var newValue=toEl.value;if(fromEl.value!==newValue){fromEl.value=newValue}var firstChild=fromEl.firstChild;if(firstChild){var oldValue=firstChild.nodeValue;if(oldValue==newValue||!newValue&&oldValue==fromEl.placeholder){return}firstChild.nodeValue=newValue}},SELECT:function(fromEl,toEl){if(!toEl.hasAttribute("multiple")){var selectedIndex=-1;var i=0;var curChild=fromEl.firstChild;var optgroup;var nodeName;while(curChild){nodeName=curChild.nodeName&&curChild.nodeName.toUpperCase();if(nodeName==="OPTGROUP"){optgroup=curChild;curChild=optgroup.firstChild}else{if(nodeName==="OPTION"){if(curChild.hasAttribute("selected")){selectedIndex=i;break}i++}curChild=curChild.nextSibling;if(!curChild&&optgroup){curChild=optgroup.nextSibling;optgroup=null}}}fromEl.selectedIndex=selectedIndex}}};var ELEMENT_NODE=1;var DOCUMENT_FRAGMENT_NODE$1=11;var TEXT_NODE=3;var COMMENT_NODE=8;function noop(){}function defaultGetNodeKey(node){if(node){return node.getAttribute&&node.getAttribute("id")||node.id}}function morphdomFactory(morphAttrs){return function morphdom(fromNode,toNode,options){if(!options){options={}}if(typeof toNode==="string"){if(fromNode.nodeName==="#document"||fromNode.nodeName==="HTML"||fromNode.nodeName==="BODY"){var toNodeHtml=toNode;toNode=doc.createElement("html");toNode.innerHTML=toNodeHtml}else{toNode=toElement(toNode)}}else if(toNode.nodeType===DOCUMENT_FRAGMENT_NODE$1){toNode=toNode.firstElementChild}var getNodeKey=options.getNodeKey||defaultGetNodeKey;var onBeforeNodeAdded=options.onBeforeNodeAdded||noop;var onNodeAdded=options.onNodeAdded||noop;var onBeforeElUpdated=options.onBeforeElUpdated||noop;var onElUpdated=options.onElUpdated||noop;var onBeforeNodeDiscarded=options.onBeforeNodeDiscarded||noop;var onNodeDiscarded=options.onNodeDiscarded||noop;var onBeforeElChildrenUpdated=options.onBeforeElChildrenUpdated||noop;var skipFromChildren=options.skipFromChildren||noop;var addChild=options.addChild||function(parent,child){return parent.appendChild(child)};var childrenOnly=options.childrenOnly===true;var fromNodesLookup=Object.create(null);var keyedRemovalList=[];function addKeyedRemoval(key){keyedRemovalList.push(key)}function walkDiscardedChildNodes(node,skipKeyedNodes){if(node.nodeType===ELEMENT_NODE){var curChild=node.firstChild;while(curChild){var key=undefined;if(skipKeyedNodes&&(key=getNodeKey(curChild))){addKeyedRemoval(key)}else{onNodeDiscarded(curChild);if(curChild.firstChild){walkDiscardedChildNodes(curChild,skipKeyedNodes)}}curChild=curChild.nextSibling}}}function removeNode(node,parentNode,skipKeyedNodes){if(onBeforeNodeDiscarded(node)===false){return}if(parentNode){parentNode.removeChild(node)}onNodeDiscarded(node);walkDiscardedChildNodes(node,skipKeyedNodes)}function indexTree(node){if(node.nodeType===ELEMENT_NODE||node.nodeType===DOCUMENT_FRAGMENT_NODE$1){var curChild=node.firstChild;while(curChild){var key=getNodeKey(curChild);if(key){fromNodesLookup[key]=curChild}indexTree(curChild);curChild=curChild.nextSibling}}}indexTree(fromNode);function handleNodeAdded(el){onNodeAdded(el);var curChild=el.firstChild;while(curChild){var nextSibling=curChild.nextSibling;var key=getNodeKey(curChild);if(key){var unmatchedFromEl=fromNodesLookup[key];if(unmatchedFromEl&&compareNodeNames(curChild,unmatchedFromEl)){curChild.parentNode.replaceChild(unmatchedFromEl,curChild);morphEl(unmatchedFromEl,curChild)}else{handleNodeAdded(curChild)}}else{handleNodeAdded(curChild)}curChild=nextSibling}}function cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey){while(curFromNodeChild){var fromNextSibling=curFromNodeChild.nextSibling;if(curFromNodeKey=getNodeKey(curFromNodeChild)){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}}function morphEl(fromEl,toEl,childrenOnly){var toElKey=getNodeKey(toEl);if(toElKey){delete fromNodesLookup[toElKey]}if(!childrenOnly){var beforeUpdateResult=onBeforeElUpdated(fromEl,toEl);if(beforeUpdateResult===false){return}else if(beforeUpdateResult instanceof HTMLElement){fromEl=beforeUpdateResult;indexTree(fromEl)}morphAttrs(fromEl,toEl);onElUpdated(fromEl);if(onBeforeElChildrenUpdated(fromEl,toEl)===false){return}}if(fromEl.nodeName!=="TEXTAREA"){morphChildren(fromEl,toEl)}else{specialElHandlers.TEXTAREA(fromEl,toEl)}}function morphChildren(fromEl,toEl){var skipFrom=skipFromChildren(fromEl,toEl);var curToNodeChild=toEl.firstChild;var curFromNodeChild=fromEl.firstChild;var curToNodeKey;var curFromNodeKey;var fromNextSibling;var toNextSibling;var matchingFromEl;outer:while(curToNodeChild){toNextSibling=curToNodeChild.nextSibling;curToNodeKey=getNodeKey(curToNodeChild);while(!skipFrom&&curFromNodeChild){fromNextSibling=curFromNodeChild.nextSibling;if(curToNodeChild.isSameNode&&curToNodeChild.isSameNode(curFromNodeChild)){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}curFromNodeKey=getNodeKey(curFromNodeChild);var curFromNodeType=curFromNodeChild.nodeType;var isCompatible=undefined;if(curFromNodeType===curToNodeChild.nodeType){if(curFromNodeType===ELEMENT_NODE){if(curToNodeKey){if(curToNodeKey!==curFromNodeKey){if(matchingFromEl=fromNodesLookup[curToNodeKey]){if(fromNextSibling===matchingFromEl){isCompatible=false}else{fromEl.insertBefore(matchingFromEl,curFromNodeChild);if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=matchingFromEl;curFromNodeKey=getNodeKey(curFromNodeChild)}}else{isCompatible=false}}}else if(curFromNodeKey){isCompatible=false}isCompatible=isCompatible!==false&&compareNodeNames(curFromNodeChild,curToNodeChild);if(isCompatible){morphEl(curFromNodeChild,curToNodeChild)}}else if(curFromNodeType===TEXT_NODE||curFromNodeType==COMMENT_NODE){isCompatible=true;if(curFromNodeChild.nodeValue!==curToNodeChild.nodeValue){curFromNodeChild.nodeValue=curToNodeChild.nodeValue}}}if(isCompatible){curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling;continue outer}if(curFromNodeKey){addKeyedRemoval(curFromNodeKey)}else{removeNode(curFromNodeChild,fromEl,true)}curFromNodeChild=fromNextSibling}if(curToNodeKey&&(matchingFromEl=fromNodesLookup[curToNodeKey])&&compareNodeNames(matchingFromEl,curToNodeChild)){if(!skipFrom){addChild(fromEl,matchingFromEl)}morphEl(matchingFromEl,curToNodeChild)}else{var onBeforeNodeAddedResult=onBeforeNodeAdded(curToNodeChild);if(onBeforeNodeAddedResult!==false){if(onBeforeNodeAddedResult){curToNodeChild=onBeforeNodeAddedResult}if(curToNodeChild.actualize){curToNodeChild=curToNodeChild.actualize(fromEl.ownerDocument||doc)}addChild(fromEl,curToNodeChild);handleNodeAdded(curToNodeChild)}}curToNodeChild=toNextSibling;curFromNodeChild=fromNextSibling}cleanupFromEl(fromEl,curFromNodeChild,curFromNodeKey);var specialElHandler=specialElHandlers[fromEl.nodeName];if(specialElHandler){specialElHandler(fromEl,toEl)}}var morphedNode=fromNode;var morphedNodeType=morphedNode.nodeType;var toNodeType=toNode.nodeType;if(!childrenOnly){if(morphedNodeType===ELEMENT_NODE){if(toNodeType===ELEMENT_NODE){if(!compareNodeNames(fromNode,toNode)){onNodeDiscarded(fromNode);morphedNode=moveChildren(fromNode,createElementNS(toNode.nodeName,toNode.namespaceURI))}}else{morphedNode=toNode}}else if(morphedNodeType===TEXT_NODE||morphedNodeType===COMMENT_NODE){if(toNodeType===morphedNodeType){if(morphedNode.nodeValue!==toNode.nodeValue){morphedNode.nodeValue=toNode.nodeValue}return morphedNode}else{morphedNode=toNode}}}if(morphedNode===toNode){onNodeDiscarded(fromNode)}else{if(toNode.isSameNode&&toNode.isSameNode(morphedNode)){return}morphEl(morphedNode,toNode,childrenOnly);if(keyedRemovalList){for(var i=0,len=keyedRemovalList.length;i<len;i++){var elToRemove=fromNodesLookup[keyedRemovalList[i]];if(elToRemove){removeNode(elToRemove,elToRemove.parentNode,false)}}}}if(!childrenOnly&&morphedNode!==fromNode&&fromNode.parentNode){if(morphedNode.actualize){morphedNode=morphedNode.actualize(fromNode.ownerDocument||doc)}fromNode.parentNode.replaceChild(morphedNode,fromNode)}return morphedNode}}var morphdom=morphdomFactory(morphAttrs);return morphdom});</script>
+<script src="assets/vendor/supabase.js"></script>
 <script>
 const ASSET_MAP = {"17b09ae81fd74e21076a6e94348fad71": "17b09ae81fd74e21076a6e94348fad71.webp", "f1c1e792be5fc73c07b7c768a730c2ba": "f1c1e792be5fc73c07b7c768a730c2ba.webp", "d17b652b417c6485c3dc9909dba105a2": "d17b652b417c6485c3dc9909dba105a2.webp", "fbee3b2939ac6c5e390c7fdc5bedced9": "fbee3b2939ac6c5e390c7fdc5bedced9.webp", "70292249b2c34dbf8b3bef1dff6a31e5": "70292249b2c34dbf8b3bef1dff6a31e5.webp", "22906255f6afd1644f7fc3ca0080e86f": "22906255f6afd1644f7fc3ca0080e86f.webp", "d7e19dde780504673052ca17424b8634": "d7e19dde780504673052ca17424b8634.webp", "418de6d6a4cf4bb6b9cb19072d76b17b": "418de6d6a4cf4bb6b9cb19072d76b17b.webp", "8ce77fdbcead248c672ecda0c9c2f38f": "8ce77fdbcead248c672ecda0c9c2f38f.webp", "f116515aaf28c7e73da79ab8075ef75a": "f116515aaf28c7e73da79ab8075ef75a.webp", "fe6ce570a259205a9da917eac1aea14b": "fe6ce570a259205a9da917eac1aea14b.webp", "dde53b1503665aad8fc57c4fbe9fc8ce": "dde53b1503665aad8fc57c4fbe9fc8ce.webp", "fc2fed20eb3e04099a7a286d37a4ea9b": "fc2fed20eb3e04099a7a286d37a4ea9b.webp", "438195beb4c74419212916c015443cb0": "438195beb4c74419212916c015443cb0.webp", "f9e38c17777e042c1cdc1ab17083177c": "f9e38c17777e042c1cdc1ab17083177c.webp", "66ca030ebd887ad76c219c25826a6a23": "66ca030ebd887ad76c219c25826a6a23.webp", "69c68504d4f42110db670c491605d9be": "69c68504d4f42110db670c491605d9be.webp", "3da4d7903568906bfad2fe0ee08d5a08": "3da4d7903568906bfad2fe0ee08d5a08.webp", "5b0bd84ef9b3fa01ae4373c7c186a05c": "5b0bd84ef9b3fa01ae4373c7c186a05c.webp", "eb10b286d9aa2aaf041a0614e12938c4": "eb10b286d9aa2aaf041a0614e12938c4.webp", "a1acc9b2fe848d52f99865ab4faaca5e": "a1acc9b2fe848d52f99865ab4faaca5e.webp", "c6d8d4106cffe971890874bdde3b80bc": "c6d8d4106cffe971890874bdde3b80bc.webp", "34a43f64010c76c689b64bd3a028dafc": "34a43f64010c76c689b64bd3a028dafc.webp", "919cb08b206a486fc3cab7f327daf3f8": "919cb08b206a486fc3cab7f327daf3f8.webp", "99d232d5d4eca0b3df7d1dfd620fef30": "99d232d5d4eca0b3df7d1dfd620fef30.webp", "13f569fc3b941bc24b679039f48e29f1": "13f569fc3b941bc24b679039f48e29f1.webp", "d45aa0de87e01893aeb8c34185dcf810": "d45aa0de87e01893aeb8c34185dcf810.webp", "05dff077361bfa5e53a9de66db732544": "05dff077361bfa5e53a9de66db732544.webp", "fcf1a12f459fcf1a84b741910cd94753": "fcf1a12f459fcf1a84b741910cd94753.webp", "e0e344b27b1956fbf1d4ffd27a0e9c6e": "e0e344b27b1956fbf1d4ffd27a0e9c6e.webp", "b8cf7763fa108f1d4797c723908d93f3": "b8cf7763fa108f1d4797c723908d93f3.webp", "585c225b079ecf5fba628454748e6a43": "585c225b079ecf5fba628454748e6a43.webp", "79961956bd6b310c4ee94424d4d06dc7": "79961956bd6b310c4ee94424d4d06dc7.webp", "7d157791b79e0c4c9bd195aabf7c2496": "7d157791b79e0c4c9bd195aabf7c2496.webp", "fa2816e2f0e6c665033f84cda2d3741d": "fa2816e2f0e6c665033f84cda2d3741d.webp", "7705a760c0f9cf4d65c5317c0a73061a": "7705a760c0f9cf4d65c5317c0a73061a.webp", "ad6c2f1b87720d24d637f830ee2e05f9": "ad6c2f1b87720d24d637f830ee2e05f9.webp", "d73ed79a42901eae91600c622ed0ec70": "d73ed79a42901eae91600c622ed0ec70.webp", "68d6ef6979c8d163383280f4b3f8f8cf": "68d6ef6979c8d163383280f4b3f8f8cf.webp", "4d7aade8b2b31b1cd3a9eea1f864eca9": "4d7aade8b2b31b1cd3a9eea1f864eca9.webp", "5dca802fc550491c7405e740ce9e84b9": "5dca802fc550491c7405e740ce9e84b9.json", "311b59e94d020076aeda1bad33f320bc": "311b59e94d020076aeda1bad33f320bc.json", "35f7ef3f83a92c1dcff643ec00dadb43": "35f7ef3f83a92c1dcff643ec00dadb43.json", "a1b40d12fc3c0ff71eeb5397eae4ab56": "a1b40d12fc3c0ff71eeb5397eae4ab56.webp", "145555cf5566367b4fedb12c72e9c7aa": "145555cf5566367b4fedb12c72e9c7aa.webp", "9644147a51586e42d0c1f14d5c911999": "9644147a51586e42d0c1f14d5c911999.webp", "1e7b097ee1591575a90bd0d4a102bf50": "1e7b097ee1591575a90bd0d4a102bf50.webp", "3ebeb94cb20da2340ec51788a0613558": "3ebeb94cb20da2340ec51788a0613558.webp", "a3ae8cb09863d82d98f1b2904457a1f6": "a3ae8cb09863d82d98f1b2904457a1f6.webp", "a531894a8303250123e49b0a4f4fdaf4": "a531894a8303250123e49b0a4f4fdaf4.webp", "9125429f3d9eefbf15490b12e705b702": "9125429f3d9eefbf15490b12e705b702.webp", "7241bf138ee0201c6aa474d8c4ed5689": "7241bf138ee0201c6aa474d8c4ed5689.webp", "4a23b4b06a37d8dc1152b6a5ed98b90f": "4a23b4b06a37d8dc1152b6a5ed98b90f.webp", "d3959ed1aceaaaf7cdb0bd671074b213": "d3959ed1aceaaaf7cdb0bd671074b213.webp", "46d75738e31ec080a4976110c60003a3": "46d75738e31ec080a4976110c60003a3.webp", "497b3221ad9b82afc32de3d29f4159c9": "497b3221ad9b82afc32de3d29f4159c9.webp", "4eb3f71a54f3b30be49ad702fae59082": "4eb3f71a54f3b30be49ad702fae59082.webp", "db1c28bb29563ef1f145bb3cac84420d": "db1c28bb29563ef1f145bb3cac84420d.webp", "338993b7b3ccb528afe2cc1535b08f3d": "338993b7b3ccb528afe2cc1535b08f3d.webp", "e400cf7f85c3716bd6a5f1b0d96828b3": "e400cf7f85c3716bd6a5f1b0d96828b3.webp", "490b91a549b19ebdb9d44a8566e07ae8": "490b91a549b19ebdb9d44a8566e07ae8.webp", "05abd142eb09fde246c8ff9b37f08852": "05abd142eb09fde246c8ff9b37f08852.webp", "20a580046b265a153303adcf6938e8a7": "20a580046b265a153303adcf6938e8a7.webp", "99a18c19ef67fd625a67303f6fd1b354": "99a18c19ef67fd625a67303f6fd1b354.webp", "b051702ec9c515b90b395d0e8eeadc1a": "b051702ec9c515b90b395d0e8eeadc1a.webp", "6ca1a250b79390967b6774f23d0c0fa6": "6ca1a250b79390967b6774f23d0c0fa6.webp", "1994fe1be47aa37dc07aa46f7d12a06b": "1994fe1be47aa37dc07aa46f7d12a06b.webp", "b312d27646916c9fe2e1948177947b20": "b312d27646916c9fe2e1948177947b20.webp", "a574f62dc36a8543b166cee6e958ca2a": "a574f62dc36a8543b166cee6e958ca2a.webp", "c66e3fd5d1e3e784484a061c1a2e259d": "c66e3fd5d1e3e784484a061c1a2e259d.webp", "56f0b03cad8836a24d8a1e015846db56": "56f0b03cad8836a24d8a1e015846db56.webp", "2b33e38756381b85e49b99dc22ab3d66": "2b33e38756381b85e49b99dc22ab3d66.webp", "a2322b56e551f12d31a0a13ba85007df": "a2322b56e551f12d31a0a13ba85007df.webp", "85baddeb79a2b2ae8b073e62048a52d7": "85baddeb79a2b2ae8b073e62048a52d7.webp", "edc40b31e739c0cea2f50451afd9cf75": "edc40b31e739c0cea2f50451afd9cf75.webp", "17f327a03a43af3ba6f8803286552f87": "17f327a03a43af3ba6f8803286552f87.webp", "97b8fb0d3883caee6ddeb12f73f5a3bc": "97b8fb0d3883caee6ddeb12f73f5a3bc.webp", "875cc377962771dc9dd1d3efb1279f0f": "875cc377962771dc9dd1d3efb1279f0f.webp", "8b2fc98a21748db5ed4ef5a4f098d557": "8b2fc98a21748db5ed4ef5a4f098d557.webp", "71c0841bf110f7d034a5de3cf1319b87": "71c0841bf110f7d034a5de3cf1319b87.webp", "e76de3cafb7aaeb6fc856b27a68a5bbf": "e76de3cafb7aaeb6fc856b27a68a5bbf.webp", "2c5300c16c20d5f45a2b097a2e5e6ecc": "2c5300c16c20d5f45a2b097a2e5e6ecc.webp", "1761db70f46a6874dfeffdbe9ff361ae": "1761db70f46a6874dfeffdbe9ff361ae.webp", "8e4c227bef6c09863a321d85ee417108": "8e4c227bef6c09863a321d85ee417108.webp", "f5abbb4a9de44acfa4dcf90baa2ca7e2": "f5abbb4a9de44acfa4dcf90baa2ca7e2.webp", "9f46e96923b1e2989134cb28beec3131": "9f46e96923b1e2989134cb28beec3131.webp", "44edfda39bdc4005ad72b74cf34ae7ef": "44edfda39bdc4005ad72b74cf34ae7ef.webp", "a18823d3e25692180c454e1fdea8cc59": "a18823d3e25692180c454e1fdea8cc59.webp", "7d20ed7396da3dfd62c4c0056f16fe1f": "7d20ed7396da3dfd62c4c0056f16fe1f.webp", "3a562e8fca10a1849ce8a74913f0e2a1": "3a562e8fca10a1849ce8a74913f0e2a1.webp", "bbdfa77ab10af1975f259809d45b4e22": "bbdfa77ab10af1975f259809d45b4e22.webp", "81989b349237a6b5602d089a81839368": "81989b349237a6b5602d089a81839368.webp", "3011a2e44ba8da3ea3800f7d87c31ad1": "3011a2e44ba8da3ea3800f7d87c31ad1.webp", "3093a99c0a4456d049730691e858b192": "3093a99c0a4456d049730691e858b192.webp", "42cbd7395da7d7133e9ad742d27f8842": "42cbd7395da7d7133e9ad742d27f8842.webp", "a3b6ff6d54a2f62402c720535da6bbac": "a3b6ff6d54a2f62402c720535da6bbac.webp", "641addb4ee82cfaa604532b8a7b9cd6c": "641addb4ee82cfaa604532b8a7b9cd6c.webp", "057f4de102b73ebac3c1784e680c3963": "057f4de102b73ebac3c1784e680c3963.webp", "4150e98e54d2ed374980bff3eed27c08": "4150e98e54d2ed374980bff3eed27c08.webp", "738fd74b5501454cb0bb365b62200a39": "738fd74b5501454cb0bb365b62200a39.webp", "5b157e288954face805683e41a949ef5": "5b157e288954face805683e41a949ef5.webp", "c4ba9af068cdba471f62f6cb2e3ef4d6": "c4ba9af068cdba471f62f6cb2e3ef4d6.webp", "d33ad246d59446488770a03028cca8dd": "d33ad246d59446488770a03028cca8dd.webp", "dcb665819f966a4b4567b06c7490da9a": "dcb665819f966a4b4567b06c7490da9a.json", "d9ea23e1b297505499da7cd89a113baa": "d9ea23e1b297505499da7cd89a113baa.json", "0362a5de99383e96df3e3747abd9af00": "0362a5de99383e96df3e3747abd9af00.webp", "38279659c77e2e93eeda752987023daa": "38279659c77e2e93eeda752987023daa.webp", "f0b6a440f1a32ac9b5abe59b37e7470b": "f0b6a440f1a32ac9b5abe59b37e7470b.webp", "ebe3b3db665db6db2655828558052d1a": "ebe3b3db665db6db2655828558052d1a.webp", "9ea512912439dd4808954641b7d191da": "9ea512912439dd4808954641b7d191da.webp", "d288c11c65e4174e85558f9dc8bce44e": "d288c11c65e4174e85558f9dc8bce44e.webp", "64263a6edc3525b3450b98c85e1e1fc8": "64263a6edc3525b3450b98c85e1e1fc8.webp", "129eb7af172d74bb5cae8f8b263b65ca": "129eb7af172d74bb5cae8f8b263b65ca.webp", "2ee8c44163f7d83d508aecd492662500": "2ee8c44163f7d83d508aecd492662500.webp", "97c078c4a9c810a68ad216dbd02a4227": "97c078c4a9c810a68ad216dbd02a4227.webp", "5874313f6e26ff8e892ad04b00e7f9da": "5874313f6e26ff8e892ad04b00e7f9da.webp", "2c63bff2b30e9b1f58cc1483aba69994": "2c63bff2b30e9b1f58cc1483aba69994.webp", "8aefd873ad67ef3274a15646a25f914d": "8aefd873ad67ef3274a15646a25f914d.webp", "cfbfdb35194e689c5c12fc0f5f434e63": "cfbfdb35194e689c5c12fc0f5f434e63.json", "0ae7941517183506ea690325c485e7dc": "0ae7941517183506ea690325c485e7dc.webp", "ab4f32290dee71eb94ae24f494cfaa26": "ab4f32290dee71eb94ae24f494cfaa26.webp", "8f6e12f788c1611468c0c749953d765b": "8f6e12f788c1611468c0c749953d765b.webp", "269bef0787a023c495d1a713233c35d4": "269bef0787a023c495d1a713233c35d4.webp", "92da622d15ed8abf5dc65c9547e87056": "92da622d15ed8abf5dc65c9547e87056.webp", "ea871cb4d79feb1c5025e58d379fa20a": "ea871cb4d79feb1c5025e58d379fa20a.webp", "bdbec9625f90c3531aef6136a0d4462b": "bdbec9625f90c3531aef6136a0d4462b.webp", "f772ae1251177099e380f7b1c75c3350": "f772ae1251177099e380f7b1c75c3350.webp", "0907440292f9e20dd9278cf84762e7df": "0907440292f9e20dd9278cf84762e7df.webp", "d92a3f5c7ba552fc91cf066c3a6a0a77": "d92a3f5c7ba552fc91cf066c3a6a0a77.webp", "103de81010bd6f6f6c3d52f76cc5c849": "103de81010bd6f6f6c3d52f76cc5c849.webp", "67d392d089f1749e0d2173450a0fd521": "67d392d089f1749e0d2173450a0fd521.webp", "62b889cd546e89f4b265cdee21f80dd3": "62b889cd546e89f4b265cdee21f80dd3.webp", "3b97fa486af9098542a9449295803883": "3b97fa486af9098542a9449295803883.webp", "781c260d96c2610af8cbbce47cb474d4": "781c260d96c2610af8cbbce47cb474d4.webp", "f4d88acb183650e58f569506a9b0e20b": "f4d88acb183650e58f569506a9b0e20b.webp", "a26745d1e1d3efe77da211c45651ca7b": "a26745d1e1d3efe77da211c45651ca7b.webp", "84e459f59517bd332703433abb356343": "84e459f59517bd332703433abb356343.webp", "52f19653192079ef823d8f9bc13da0be": "52f19653192079ef823d8f9bc13da0be.webp", "44e3949a4dc654972e9bc3b0f3fa89b8": "44e3949a4dc654972e9bc3b0f3fa89b8.webp", "6ed9576d429c78819ceda710b3b4ad60": "6ed9576d429c78819ceda710b3b4ad60.webp", "21241bd75f842133566ece286217415b": "21241bd75f842133566ece286217415b.webp", "dbcef8f4f147b342030aee96fc1448c7": "dbcef8f4f147b342030aee96fc1448c7.webp", "87354cf82a16dc01b8d8ca13af1207b9": "87354cf82a16dc01b8d8ca13af1207b9.webp", "3ccf9f3c9477aa8cd1444c28e2529e9e": "3ccf9f3c9477aa8cd1444c28e2529e9e.webp", "8bcdb32e48ae67ca5731aafae4a19062": "8bcdb32e48ae67ca5731aafae4a19062.webp", "ec7c14557e5224f136c2f1e6f57a3dba": "ec7c14557e5224f136c2f1e6f57a3dba.webp", "be1ae177187bbe2af05535053d80e6a5": "be1ae177187bbe2af05535053d80e6a5.webp", "de3182c400f19ef3c562e1257973fdce": "de3182c400f19ef3c562e1257973fdce.webp", "c6fb37405e41c238b9e4cd3b18aa9d16": "c6fb37405e41c238b9e4cd3b18aa9d16.webp", "34e54485a84ef3c7e3d2a417d07ef11d": "34e54485a84ef3c7e3d2a417d07ef11d.webp", "5f8dd33839f7ac996574e5f3c75c70b8": "5f8dd33839f7ac996574e5f3c75c70b8.webp", "2c49853a0f0a48b6c967aea0c4cb23c6": "2c49853a0f0a48b6c967aea0c4cb23c6.webp", "755ee30cdac679452c7f89aee4b9e2c6": "755ee30cdac679452c7f89aee4b9e2c6.webp", "c5fadf772529aa5a28d0b0068bbfefd7": "c5fadf772529aa5a28d0b0068bbfefd7.webp", "c3b8353bf9aaaee88ce9bfda9f7357bb": "c3b8353bf9aaaee88ce9bfda9f7357bb.webp", "0174482231200426d8308624abd08f1c": "0174482231200426d8308624abd08f1c.webp", "cbe3459014b6f366a64c78c546b86ab8": "cbe3459014b6f366a64c78c546b86ab8.webp", "ae8b878ff2efaed21ad931f6ef322946": "ae8b878ff2efaed21ad931f6ef322946.webp", "20e8ad7c5ced8cd867ab7c6f8cac965f": "20e8ad7c5ced8cd867ab7c6f8cac965f.webp", "03859339f5b295696f692412fca79509": "03859339f5b295696f692412fca79509.json", "5f6efc462a649770c5ac540a2157b6ff": "5f6efc462a649770c5ac540a2157b6ff.json", "15f28b83bca0dde973b0699ae0968fa9": "15f28b83bca0dde973b0699ae0968fa9.webp", "daca5a8cc6fb9b94aaac1bb61d1d58d3": "daca5a8cc6fb9b94aaac1bb61d1d58d3.webp", "a281ed3b920957cb2aabc651f9a3423b": "a281ed3b920957cb2aabc651f9a3423b.webp", "28cabdeb9bd109b0cce2eaaa33655787": "28cabdeb9bd109b0cce2eaaa33655787.webp", "be28e46725ac89e003782de5d19690be": "be28e46725ac89e003782de5d19690be.webp", "f8605a2f7db36c417be311aaea290397": "f8605a2f7db36c417be311aaea290397.webp", "80057343e699eec0e5677cdee5337761": "80057343e699eec0e5677cdee5337761.webp", "6b9f82c8b943ca1efac20bc251882102": "6b9f82c8b943ca1efac20bc251882102.webp", "87541e3ad51075168c6e888c1ee002d6": "87541e3ad51075168c6e888c1ee002d6.webp", "525498427d431536ee8e2bbaba7bcfce": "525498427d431536ee8e2bbaba7bcfce.webp", "3492091e253129287e4b4ce6fb8168ce": "3492091e253129287e4b4ce6fb8168ce.webp", "6c0fe1fd12af503991b5373e24f57a3c": "6c0fe1fd12af503991b5373e24f57a3c.webp", "6e85de343201c171717ba1eb216785e2": "6e85de343201c171717ba1eb216785e2.webp", "6dbb15a2d6e270646e4b140674823036": "6dbb15a2d6e270646e4b140674823036.webp", "5fbb4e5e2ec472350e7e2e3d3758752a": "5fbb4e5e2ec472350e7e2e3d3758752a.webp", "b34ab36dca5bd2e0caac298eb6d47a94": "b34ab36dca5bd2e0caac298eb6d47a94.webp", "22ca70c31697ba17f789d597801876a0": "22ca70c31697ba17f789d597801876a0.webp", "2d3ba0ad579db7f09f743cb0140eeb15": "2d3ba0ad579db7f09f743cb0140eeb15.webp", "240e4d8d1eaf0179d571a91270d0dc8b": "240e4d8d1eaf0179d571a91270d0dc8b.webp", "5ab6af22f491cd44f42e3f62e69fe54e": "5ab6af22f491cd44f42e3f62e69fe54e.webp", "fd04ad128e35625451bff005d8a4f02b": "fd04ad128e35625451bff005d8a4f02b.webp", "91dfe25383ab6ebb6f9afd6c00fc31a2": "91dfe25383ab6ebb6f9afd6c00fc31a2.webp", "a1ff1d0046d0e9f0d1049f9a3e7a5de5": "a1ff1d0046d0e9f0d1049f9a3e7a5de5.webp", "52314eecff26869ec7f5196069144fc6": "52314eecff26869ec7f5196069144fc6.webp", "fa2bb13a41df1e0ca0bfd9a094355427": "fa2bb13a41df1e0ca0bfd9a094355427.webp", "6d7b5a24657df204d88735774d1e3906": "6d7b5a24657df204d88735774d1e3906.webp", "9f918393a3c12cc72521b99320ba62bc": "9f918393a3c12cc72521b99320ba62bc.webp", "8ee2dae3dcc84578e39cc86a152abe1f": "8ee2dae3dcc84578e39cc86a152abe1f.webp", "3b0cafc4202bca521cc3aad4b03ee32e": "3b0cafc4202bca521cc3aad4b03ee32e.webp", "1bd775e366bcc2f02f77b9a67732da97": "1bd775e366bcc2f02f77b9a67732da97.webp", "12c9c9ca732ad488f180a89b6ce118ed": "12c9c9ca732ad488f180a89b6ce118ed.webp", "faddc61d2de58acb651dea11535aa86d": "faddc61d2de58acb651dea11535aa86d.webp", "dfe5fc2fdc8ee8ade78f1be5164ae27a": "dfe5fc2fdc8ee8ade78f1be5164ae27a.webp", "3f1b5303b5e5e4b79ef1513763350b18": "3f1b5303b5e5e4b79ef1513763350b18.webp", "1a25ccdbb7a8f51d6fb0da3dcfff7dd2": "1a25ccdbb7a8f51d6fb0da3dcfff7dd2.webp", "086a321b328abbe262e58b427963182c": "086a321b328abbe262e58b427963182c.webp", "238b9a223ac69f4d1ab27c359b59f7a4": "238b9a223ac69f4d1ab27c359b59f7a4.webp", "513ded542e64d61742170d611f102f8d": "513ded542e64d61742170d611f102f8d.webp", "2ad885f3d6a53c0268fbb4b3137391d3": "2ad885f3d6a53c0268fbb4b3137391d3.webp", "543d4b63a3fe7e50a3fcce06741dc7af": "543d4b63a3fe7e50a3fcce06741dc7af.webp", "1e18f19c73660d1c2f4e592e95006e9d": "1e18f19c73660d1c2f4e592e95006e9d.webp", "da5177d87a7055ed49b0f9360047c60a": "da5177d87a7055ed49b0f9360047c60a.webp", "3f91224d2673b0042cbe8bf5ecdca1ab": "3f91224d2673b0042cbe8bf5ecdca1ab.webp", "27ecf9a8d1d44747758bd3e2e796911a": "27ecf9a8d1d44747758bd3e2e796911a.webp", "415f80cedd85ca747709ba27d88c0804": "415f80cedd85ca747709ba27d88c0804.webp", "7e95dff46df539b737e880f43d11c6bc": "7e95dff46df539b737e880f43d11c6bc.webp", "dd4a5b9203d1cb79434e4c866e9b5da3": "dd4a5b9203d1cb79434e4c866e9b5da3.webp", "a6d84d6f117bf8acdac441175bbbbd52": "a6d84d6f117bf8acdac441175bbbbd52.webp", "2a1eb8b284dbbdd844fdd333d37fb06a": "2a1eb8b284dbbdd844fdd333d37fb06a.webp", "8e3cf3def0af373f1a60cff8989fbc72": "8e3cf3def0af373f1a60cff8989fbc72.webp", "f71df8160150c45002dbbce5d567f3a1": "f71df8160150c45002dbbce5d567f3a1.webp", "ff77bc54614205bd915602a6a76ffb84": "ff77bc54614205bd915602a6a76ffb84.webp", "8093796885aa8056497c459cc71ee1a3": "8093796885aa8056497c459cc71ee1a3.webp", "4f6f711443091eb5dbc8ba98c0dc80b9": "4f6f711443091eb5dbc8ba98c0dc80b9.webp", "9c3e9fd1cbfaec6249f33fcf9f454432": "9c3e9fd1cbfaec6249f33fcf9f454432.webp", "72bfe60cd3f6beb525063facc333d7ec": "72bfe60cd3f6beb525063facc333d7ec.webp", "9a181bd8e974642547143cbded97727a": "9a181bd8e974642547143cbded97727a.webp", "23ddedf9712ce05b793c9324e0160118": "23ddedf9712ce05b793c9324e0160118.webp", "0477f08c2105327e36f062dad5c13a13": "0477f08c2105327e36f062dad5c13a13.webp", "8fa2924e5e0a688598dbfc03d10c727c": "8fa2924e5e0a688598dbfc03d10c727c.webp", "a9032ec3b086c18d88622d7795564028": "a9032ec3b086c18d88622d7795564028.webp", "a0ce74096d72f2f4dc27bb360b56fc91": "a0ce74096d72f2f4dc27bb360b56fc91.webp", "4da40f6ba717ec99e3d4fa13b1f2a8ec": "4da40f6ba717ec99e3d4fa13b1f2a8ec.webp", "b9a6b6e1ae33718d3c46f05946458843": "b9a6b6e1ae33718d3c46f05946458843.webp", "a8fe7c3c90bd0cbb0c183eba44eaa1d0": "a8fe7c3c90bd0cbb0c183eba44eaa1d0.webp", "77b31cf9e66905caba7f2872add26148": "77b31cf9e66905caba7f2872add26148.webp", "9e7f53a8d2cd511776b062deb064a9c0": "9e7f53a8d2cd511776b062deb064a9c0.webp", "1951a2afdc68969128570f08a4b91b5a": "1951a2afdc68969128570f08a4b91b5a.webp", "69575c8062e68f829f10c4b8a6d4b25f": "69575c8062e68f829f10c4b8a6d4b25f.webp", "2576a2ec50e253f24a0ff4f627e7b76b": "2576a2ec50e253f24a0ff4f627e7b76b.webp", "f678b33e05e844cdeef2df6677f46838": "f678b33e05e844cdeef2df6677f46838.webp", "049951834c1bf3d78cf507e2988ea113": "049951834c1bf3d78cf507e2988ea113.webp", "7dd61574d2fcf6750d25ea7cdabfebce": "7dd61574d2fcf6750d25ea7cdabfebce.webp", "105bb21b67e74a8064dbeb2d3741b843": "105bb21b67e74a8064dbeb2d3741b843.webp", "969b3f9566b2ec84d532abccde733b82": "969b3f9566b2ec84d532abccde733b82.webp", "5a635cdedfb7e8785b4903678a2f180f": "5a635cdedfb7e8785b4903678a2f180f.webp", "b2c7b787f42b988c7e00308ab293b3b8": "b2c7b787f42b988c7e00308ab293b3b8.webp", "bc3cb5fa03b1e70d700f72ee0422e7c9": "bc3cb5fa03b1e70d700f72ee0422e7c9.webp", "c764864e64db8e1eddb8e324947f5f7c": "c764864e64db8e1eddb8e324947f5f7c.webp", "29bf08e164ee44fb00ce0e454a7412ac": "29bf08e164ee44fb00ce0e454a7412ac.webp", "e7895b9e5a70796ad21eb3c2b3ec6d0e": "e7895b9e5a70796ad21eb3c2b3ec6d0e.webp", "5fc469633fb165118099f65a3fe9f40b": "5fc469633fb165118099f65a3fe9f40b.webp", "646b68bb9cc1148d6b757ff60b6c6a09": "646b68bb9cc1148d6b757ff60b6c6a09.webp", "c0142f24529d280d43397f17a7c75eb3": "c0142f24529d280d43397f17a7c75eb3.webp", "ade07d57d96f9f3f5f28acde22efc05f": "ade07d57d96f9f3f5f28acde22efc05f.webp", "df9f1a4dfc442dc73b3cc80697507c82": "df9f1a4dfc442dc73b3cc80697507c82.webp", "62cfcf4138c8f4b5a9f62ebbc9b2fd62": "62cfcf4138c8f4b5a9f62ebbc9b2fd62.webp", "868253263ac8f04f694766e629e3423a": "868253263ac8f04f694766e629e3423a.webp", "c15416623699e0400e1ad9742dd7984d": "c15416623699e0400e1ad9742dd7984d.webp", "698e96b20fc72604e248ba994e2aefd7": "698e96b20fc72604e248ba994e2aefd7.webp", "9487a0312904d69aa85a25bfa1acfb9d": "9487a0312904d69aa85a25bfa1acfb9d.webp", "e98bccca3dd24baa649e0320ac6de00f": "e98bccca3dd24baa649e0320ac6de00f.webp", "fcf36da2cf601481d2b17951017f78cb": "fcf36da2cf601481d2b17951017f78cb.webp", "2cd8ccd0bbaa054f6b21a1cdc7ee5cf1": "2cd8ccd0bbaa054f6b21a1cdc7ee5cf1.webp", "bfb625419f4308e4db382a1757ffc787": "bfb625419f4308e4db382a1757ffc787.webp", "495275b78a81e828b22b1d86930252aa": "495275b78a81e828b22b1d86930252aa.webp", "288f14e3bc6eb4ab19824e4e6a8fdccf": "288f14e3bc6eb4ab19824e4e6a8fdccf.webp", "39bc8ba944c3d89f9c2f45d61b65477e": "39bc8ba944c3d89f9c2f45d61b65477e.webp", "7ecf5d42ad8041304e1e0b12beb3fa42": "7ecf5d42ad8041304e1e0b12beb3fa42.webp", "359779dee119280fc20cb2c8ec2c18e6": "359779dee119280fc20cb2c8ec2c18e6.webp"};
 window.ASSET = id => 'assets/' + ASSET_MAP[id];
@@ -375,7 +376,7 @@ const STORE = (() => {
   ['m_wow', 'm_think', 'm_knew', 'm_congrats', 'm_gg', 'm_laugh', 'm_clap', 'm_bulb', 'm_sweat', 'm_wink', 'm_cool', 'm_shock', 'm_boom', 'm_crown'].forEach(k => s.owned[k] = true);   // próbaidőszak: minden emote kipróbálható
   if (!s.emoteWheelV1) { s.emoteWheelV1 = true; s.equipped.emote = 'm_wave,t_gl,m_laugh'; }   // próbaidőszak: a Villámnyom effekt ajándék, a Profil / Gyűjteményben vagy a Boltban vehető fel
   let saveT = null;
-  const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }, 150); };
+  const save = () => { s._at = Date.now(); clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }, 150); if (window.CLOUD) window.CLOUD.changed(); };
   const PASS_XP = 500;
   // fiókszint: az első szint 100 XP, utána minden szint 12 XP-vel drágább (a 100. szintig kb. 68 000 XP)
   const need = lvl => 100 + 12 * (lvl - 1);
@@ -22953,11 +22954,11 @@ const PRIV = (() => {
 <h2>2. Milyen adatokat kezelünk, mire és meddig?</h2>
 <h3>a) Játékmentés a saját eszközödön</h3>
 <p><b>Mit:</b> a játékban megadott neved, a szinted, statisztikáid, érméid és gyémántjaid, a megszerzett tárgyaid, a Season Pass állása és a beállításaid.</p>
-<p><b>Hol:</b> kizárólag a te eszközöd böngészőjében (helyi tárhely). Ezt az adatot mi nem kapjuk meg, nem látjuk.</p>
+<p><b>Hol:</b> a te eszközöd böngészőjében (helyi tárhely). Ha fiók nélkül játszol, ezt az adatot mi nem kapjuk meg. Ha be vagy jelentkezve, ugyanez az állás a fiókodba is mentődik (lásd b) pont).</p>
 <p><b>Miért:</b> hogy a haladásod megmaradjon két játék között. Jogalap: a játék szolgáltatásának nyújtása (GDPR 6. cikk (1) b) pont). Ez a tárolás a játék működéséhez feltétlenül szükséges, ezért nem kell hozzá külön hozzájárulás.</p>
 <p><b>Meddig:</b> amíg te nem törlöd. Törölheted a kezdőképernyő „Haladás törlése és újrakezdés” gombjával vagy a böngésződ adatainak törlésével.</p>
 
-<h3>b) Felhasználói fiók (az online játék indulásától)</h3>
+<h3>b) Felhasználói fiók</h3>
 <p><b>Mit:</b> az e-mail címed; a jelszavad csak visszafejthetetlen, titkosított (hash-elt) formában; Google-fiókos belépésnél a Google által átadott név, e-mail cím és azonosító; a beceneved; a játékadataid (szint, statisztika, ranglista-helyezés, megszerzett tárgyak, barátlista).</p>
 <p><b>Miért:</b> hogy bejelentkezhess, és a haladásod minden eszközödön ugyanaz legyen. Jogalap: a játék szolgáltatásának nyújtása (GDPR 6. cikk (1) b) pont).</p>
 <p><b>Meddig:</b> amíg a fiókod létezik. Ha törlöd a fiókodat (Beállítások → Fiók → Fiók törlése), az adataidat 30 napon belül véglegesen töröljük. Ha egy fiókba 2 évig senki nem lép be, előtte e-mailben szólunk, majd a fiókot töröljük.</p>
@@ -23045,6 +23046,242 @@ const PRIV = (() => {
   return { open, close };
 })();
 window.PRIV = PRIV;
+
+/* ---------- Fiók és felhős mentés (Supabase) ---------- */
+// Bejelentkezés után a haladás magától mentődik a fiókba: minden változás után néhány másodperccel,
+// 8 másodpercenként újrapróbálva, és azonnal, amikor a játékot bezárják vagy háttérbe teszik.
+window.KVZ_CLOUD = true;
+const CLOUD = (() => {
+  const URL_ = 'https://mfeulvzhdmltqgibtmsg.supabase.co';
+  const KEY_ = 'sb_publishable_Qw5vcuNESPNw0yGXEcMfjA_BexMikky';
+  const GUEST = 'kvizzo_guest';
+  let sb = null, user = null, ready = false, dirty = false, busy = false, timer = null, ver = 0, begun = false, lastErr = '';
+  const subs = [];
+  const emit = () => subs.forEach(f => { try { f(); } catch (e) {} });
+  const S = () => STORE.s;
+  const persistLocal = () => STORE.flush();
+  function on() { return !!(window.KVZ_CLOUD && window.supabase && window.supabase.createClient); }
+  async function init() {
+    if (!on()) { ready = true; emit(); return; }
+    try {
+      sb = window.supabase.createClient(URL_, KEY_, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, storageKey: 'kvizzo_auth' } });
+      sb.auth.onAuthStateChange((ev, session) => {
+        const nu = session ? session.user : null;
+        if (ev === 'PASSWORD_RECOVERY') { user = nu; emit(); setTimeout(() => AUTHUI.open('newpass'), 50); return; }
+        if (nu && (!user || user.id !== nu.id)) { user = nu; setTimeout(() => afterLogin(), 0); }
+        else if (!nu && user && ev === 'SIGNED_OUT') { user = null; }
+        emit();
+      });
+      const { data } = await sb.auth.getSession();
+      user = data && data.session ? data.session.user : null;
+    } catch (e) { lastErr = String(e && e.message || e); }
+    ready = true; emit();
+    if (user) await afterLogin();
+  }
+  const prog = d => d ? `${d.acctLevel || 1}. szint · ${(d.stats && d.stats.matches) || 0} meccs` : '';
+  const isEmpty = d => !d || ((d.stats ? d.stats.matches : 0) === 0 && (d.acctLevel || 1) <= 1 && (d.passLevel || 0) === 0);
+  function apply(d) {
+    STORE.importJson(JSON.stringify(d));
+    if (begun) location.reload(); else { try { App.go('menu'); } catch (e) {} }
+  }
+  let syncing = false;
+  async function afterLogin() {
+    if (!sb || !user || syncing) return; syncing = true;
+    try {
+      try { localStorage.removeItem(GUEST); } catch (e) {}
+      const { data: row, error } = await sb.from('saves').select('data,updated_at').eq('user_id', user.id).maybeSingle();
+      if (error) throw error;
+      const s = S(), mine = s._uid === user.id;
+      if (!row) {                                   // új fiók: a mostani állás lesz a fiók mentése
+        s._uid = user.id; if (user.user_metadata && user.user_metadata.nickname && !mine) s.name = String(user.user_metadata.nickname).slice(0, 12);
+        persistLocal(); await upload(true);
+      } else if (mine) {                            // ugyanennek a fióknak a mentése: az újabb nyer
+        const cloudAt = Date.parse(row.updated_at) || 0;
+        if ((s._at || 0) > cloudAt && (s._at || 0) > (s._syncAt || 0)) await upload(true);
+        else if (cloudAt > (s._syncAt || 0)) { const d = row.data; d._uid = user.id; d._syncAt = cloudAt; apply(d); }
+      } else if (isEmpty(s) || s._uid) {           // üres vagy másik fiókhoz tartozó helyi állás: a fiókét töltjük be
+        const d = row.data; d._uid = user.id; d._syncAt = Date.parse(row.updated_at) || Date.now(); apply(d);
+      } else {                                      // fiók nélkül gyűjtött haladás és meglévő fiók is: a játékos választ
+        AUTHUI.choose(prog(row.data), prog(s), async keepCloud => {
+          if (keepCloud) { const d = row.data; d._uid = user.id; d._syncAt = Date.parse(row.updated_at) || Date.now(); apply(d); }
+          else { s._uid = user.id; persistLocal(); await upload(true); }
+        });
+      }
+      lastErr = '';
+    } catch (e) { lastErr = String(e && e.message || e); }
+    syncing = false; emit();
+  }
+  function changed() { if (!user) return; dirty = true; ver++; if (!timer) timer = setTimeout(() => { timer = null; upload(); }, 4000); }
+  async function upload(force) {
+    if (!sb || !user || busy || (!dirty && !force)) return;
+    const s = S(); if (s._uid && s._uid !== user.id) return;
+    busy = true; const v = ver;
+    try {
+      s._uid = user.id;
+      const at = new Date().toISOString();
+      const body = JSON.parse(JSON.stringify(s));
+      const { error } = await sb.from('saves').upsert({ user_id: user.id, nickname: String(s.name || '').slice(0, 24), data: body, updated_at: at }, { onConflict: 'user_id' });
+      if (error) throw error;
+      s._syncAt = Date.parse(at); persistLocal();
+      if (v === ver) dirty = false;
+      lastErr = '';
+    } catch (e) { lastErr = String(e && e.message || e); }
+    busy = false; emit();
+  }
+  async function pullIfNewer() {
+    if (!sb || !user || dirty || busy) return;
+    const cur = (() => { try { return App.cur(); } catch (e) { return ''; } })();
+    if (cur === 'board' || cur === 'question' || cur === 'result') return;
+    try {
+      const { data: row } = await sb.from('saves').select('data,updated_at').eq('user_id', user.id).maybeSingle();
+      const at = row ? Date.parse(row.updated_at) || 0 : 0;
+      if (row && at > (S()._syncAt || 0) + 1000 && !dirty) { const d = row.data; d._uid = user.id; d._syncAt = at; apply(d); }
+    } catch (e) {}
+  }
+  setInterval(() => { if (dirty) upload(); }, 8000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { if (dirty) upload(); } else pullIfNewer(); });
+  window.addEventListener('pagehide', () => { if (dirty) upload(); });
+  window.addEventListener('online', () => { if (dirty) upload(); });
+  const hu = m => {
+    m = String(m || '');
+    if (/Invalid login credentials/i.test(m)) return 'Hibás e-mail cím vagy jelszó.';
+    if (/already registered|already been registered|User already exists/i.test(m)) return 'Ezzel az e-mail címmel már van fiók. Lépj be!';
+    if (/Email not confirmed/i.test(m)) return 'Előbb erősítsd meg az e-mail címed a levélben kapott linkkel.';
+    if (/Password should be|weak/i.test(m)) return 'A jelszó túl gyenge: legalább 8 karakter legyen, betűvel és számmal.';
+    if (/rate limit|too many/i.test(m)) return 'Túl sok próbálkozás. Várj pár percet, és próbáld újra.';
+    if (/valid email|invalid format|email address/i.test(m)) return 'Ez nem érvényes e-mail cím.';
+    if (/fetch|network|Failed/i.test(m)) return 'Nincs kapcsolat a szerverrel. Ellenőrizd az internetet.';
+    return 'Hiba történt: ' + m;
+  };
+  const redirect = () => location.origin + location.pathname;
+  return {
+    init, changed, upload, sub: f => subs.push(f), hu,
+    get user() { return user; }, get ready() { return ready; }, get enabled() { return on(); }, get dirty() { return dirty; }, get err() { return lastErr; },
+    get guest() { try { return localStorage.getItem(GUEST) === '1'; } catch (e) { return false; } },
+    setGuest() { try { localStorage.setItem(GUEST, '1'); } catch (e) {} },
+    setBegun() { begun = true; },
+    async signIn(email, pass) { const { error } = await sb.auth.signInWithPassword({ email, password: pass }); if (error) throw error; },
+    async signUp(email, pass, nickname) {
+      const { data, error } = await sb.auth.signUp({ email, password: pass, options: { data: { nickname }, emailRedirectTo: redirect() } });
+      if (error) throw error;
+      if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) throw new Error('User already registered');
+      if (!data.session) return 'confirm';
+      S().name = String(nickname).slice(0, 12); STORE.save(); return 'ok';
+    },
+    async resetPass(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: redirect() }); if (error) throw error; },
+    async newPass(pass) { const { error } = await sb.auth.updateUser({ password: pass }); if (error) throw error; },
+    async signOut() { if (dirty) await upload(); try { await sb.auth.signOut(); } catch (e) {} user = null; STORE.reset(); try { localStorage.removeItem(GUEST); } catch (e) {} location.reload(); },
+    async deleteAccount() { const { error } = await sb.rpc('delete_my_account'); if (error) throw error; try { await sb.auth.signOut(); } catch (e) {} user = null; STORE.reset(); location.reload(); }
+  };
+})();
+window.CLOUD = CLOUD;
+
+/* ---------- Belépő / regisztrációs ablak ---------- */
+const AUTHUI = (() => {
+  let el = null, mode = 'login', after = null, msg = '', msgOk = false, busy = false;
+  const esc = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function build() {
+    if (el) return;
+    const st = document.createElement('style');
+    st.textContent = `#auth{position:fixed;inset:0;z-index:9990;display:none;align-items:center;justify-content:center;overflow-y:auto;background:radial-gradient(ellipse at center,rgba(30,20,8,.9),rgba(4,3,4,.97));cursor:default}
+#auth.on{display:flex;animation:pvF .2s ease-out both}
+#auth .au-w{position:relative;width:min(92vw,440px);max-height:96vh;overflow-y:auto;box-sizing:border-box;margin:auto;padding:18px 22px 16px;border-radius:14px;background:linear-gradient(180deg,#1C1712,#0E0B09);box-shadow:0 0 0 1px #1A1008,0 0 0 3px #C9A04E,0 0 0 4px #5A3A10,0 20px 50px rgba(0,0,0,.8);font-family:Spectral,Georgia,serif;color:#E6D8B8}
+#auth h2{margin:0 0 4px;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:21px;letter-spacing:.04em;color:#F6D27A;text-shadow:0 2px 0 #3A2406}
+#auth .au-s{margin:0 0 12px;text-align:center;font-weight:600;font-size:13.5px;line-height:1.35;color:#C9B48A}
+#auth .au-tabs{display:flex;gap:6px;margin:0 0 12px}
+#auth .au-tabs button{flex:1;height:34px;border:0;border-radius:8px;cursor:pointer;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:12px;letter-spacing:.06em;color:#D9C08A;background:linear-gradient(180deg,#3A3430,#1A1614);box-shadow:0 0 0 1px rgba(201,160,78,.5)}
+#auth .au-tabs button.on{color:#3A2306;background:linear-gradient(180deg,#FFEDB0,#F3C964 40%,#C98A2A)}
+#auth label{display:block;margin:0 0 9px;font-weight:800;font-size:13px;color:#F2DDA4}
+#auth input[type=email],#auth input[type=password],#auth input[type=text]{display:block;width:100%;box-sizing:border-box;margin-top:4px;height:40px;padding:0 12px;border:0;border-radius:8px;font-family:Spectral,Georgia,serif;font-weight:700;font-size:16px;color:#FFF1C8;background:#0A0806;box-shadow:inset 0 1px 3px #000,0 0 0 1px rgba(201,160,78,.55);outline:none}
+#auth input:focus{box-shadow:inset 0 1px 3px #000,0 0 0 2px #F2C766}
+#auth .au-ck{display:flex;gap:9px;align-items:flex-start;font-weight:600;font-size:12.5px;line-height:1.35;color:#D9CBA8}
+#auth .au-ck input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#E8B547}
+#auth a,#auth .au-l{color:#FFD56A;cursor:pointer;text-decoration:underline;background:none;border:0;padding:0;font:inherit}
+#auth .au-go{display:block;width:100%;height:44px;margin:6px 0 8px;border:0;border-radius:9px;cursor:pointer;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:15px;letter-spacing:.08em;color:#3A2306;background:linear-gradient(180deg,#FFEDB0,#F3C964 40%,#C98A2A);box-shadow:0 0 0 1px #5A3A10,0 3px 8px rgba(0,0,0,.6)}
+#auth .au-go:disabled{opacity:.55;cursor:wait}
+#auth .au-go.sec{color:#F2DDA4;background:linear-gradient(180deg,#3A3430,#1A1614);box-shadow:0 0 0 1px rgba(201,160,78,.6)}
+#auth .au-m{min-height:18px;margin:0 0 6px;text-align:center;font-weight:700;font-size:13px;color:#FF9A8D}
+#auth .au-m.ok{color:#8EE6A0}
+#auth .au-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700}
+#auth .au-g{margin-top:12px;padding-top:10px;border-top:1px solid rgba(201,160,78,.25);text-align:center;font-size:12.5px;font-weight:600;color:#B9AE95}
+#auth .au-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
+#auth .au-cmp div{padding:10px 8px;border-radius:9px;text-align:center;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(201,160,78,.35);font-size:13px;font-weight:700}
+#auth .au-cmp b{display:block;margin-bottom:4px;font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.05em;color:#F2C766}`;
+    document.head.appendChild(st);
+    el = document.createElement('div'); el.id = 'auth';
+    ['click', 'pointerdown', 'pointerup', 'touchstart', 'keydown', 'keyup'].forEach(ev => el.addEventListener(ev, e => e.stopPropagation()));
+    document.body.appendChild(el);
+  }
+  function view() {
+    const tabs = `<div class="au-tabs"><button type="button" data-m="login" class="${mode === 'login' ? 'on' : ''}">BELÉPÉS</button><button type="button" data-m="signup" class="${mode === 'signup' ? 'on' : ''}">REGISZTRÁCIÓ</button></div>`;
+    const m = `<div class="au-m${msgOk ? ' ok' : ''}" role="status" aria-live="polite">${esc(msg)}</div>`;
+    const guest = after ? `<div class="au-g">Csak kipróbálnád? <button type="button" class="au-l" data-a="guest">Játék fiók nélkül</button><br>(a haladás csak ezen az eszközön marad meg)</div>` : '';
+    const priv = `<button type="button" class="au-l" data-a="priv">Adatkezelési tájékoztató</button>`;
+    if (mode === 'login') return `<h2>Belépés</h2><p class="au-s">Lépj be, és a haladásod minden eszközödön megmarad.</p>${tabs}
+<form data-f="login"><label>E-mail cím<input type="email" name="email" autocomplete="email" required></label>
+<label>Jelszó<input type="password" name="pass" autocomplete="current-password" required></label>${m}
+<button class="au-go" type="submit"${busy ? ' disabled' : ''}>BELÉPÉS</button></form>
+<div class="au-row"><button type="button" class="au-l" data-a="forgot">Elfelejtett jelszó?</button>${priv}</div>${guest}`;
+    if (mode === 'signup') return `<h2>Regisztráció</h2><p class="au-s">Egy perc az egész. Utána a játék magától mentődik a fiókodba.</p>${tabs}
+<form data-f="signup"><label>Becenév (ezt látják a többiek)<input type="text" name="nick" maxlength="12" autocomplete="nickname" required></label>
+<label>E-mail cím<input type="email" name="email" autocomplete="email" required></label>
+<label>Jelszó (legalább 8 karakter)<input type="password" name="pass" minlength="8" autocomplete="new-password" required></label>
+<label class="au-ck"><input type="checkbox" name="ok" required><span>Elmúltam 16 éves (vagy a szülőm hozzájárult), és elolvastam az <button type="button" class="au-l" data-a="priv">Adatkezelési tájékoztatót</button>.</span></label>${m}
+<button class="au-go" type="submit"${busy ? ' disabled' : ''}>FIÓK LÉTREHOZÁSA</button></form>${guest}`;
+    if (mode === 'forgot') return `<h2>Új jelszó kérése</h2><p class="au-s">Megadod az e-mail címed, és küldünk egy linket, amivel új jelszót állíthatsz be.</p>
+<form data-f="forgot"><label>E-mail cím<input type="email" name="email" autocomplete="email" required></label>${m}
+<button class="au-go" type="submit"${busy ? ' disabled' : ''}>LINK KÜLDÉSE</button></form><div class="au-row"><button type="button" class="au-l" data-m="login">Vissza a belépéshez</button></div>`;
+    if (mode === 'newpass') return `<h2>Új jelszó</h2><p class="au-s">Add meg az új jelszavad.</p>
+<form data-f="newpass"><label>Új jelszó (legalább 8 karakter)<input type="password" name="pass" minlength="8" autocomplete="new-password" required></label>${m}
+<button class="au-go" type="submit"${busy ? ' disabled' : ''}>MENTÉS</button></form>`;
+    if (mode === 'confirm') return `<h2>Nézd meg a leveleidet!</h2><p class="au-s">Küldtünk egy megerősítő linket az e-mail címedre. Kattints rá, és utána itt be tudsz lépni.</p>${m}
+<button class="au-go" type="button" data-m="login">TOVÁBB A BELÉPÉSHEZ</button>`;
+    return '';
+  }
+  function render(keep) {
+    const vals = {}; if (keep) el.querySelectorAll('input').forEach(i => { vals[i.name] = i.type === 'checkbox' ? i.checked : i.value; });
+    el.innerHTML = `<div class="au-w" role="dialog" aria-modal="true" aria-label="Belépés">${view()}</div>`;
+    if (keep) el.querySelectorAll('input').forEach(i => { if (vals[i.name] !== undefined) { if (i.type === 'checkbox') i.checked = vals[i.name]; else i.value = vals[i.name]; } });
+    el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; msg = ''; render(true); }));
+    el.querySelectorAll('[data-a="priv"]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); PRIV.open(); }));
+    const g = el.querySelector('[data-a="guest"]'); if (g) g.addEventListener('click', () => { CLOUD.setGuest(); done(); });
+    const fg = el.querySelector('[data-a="forgot"]'); if (fg) fg.addEventListener('click', () => { mode = 'forgot'; msg = ''; render(true); });
+    const f = el.querySelector('form'); if (f) f.addEventListener('submit', e => { e.preventDefault(); submit(f); });
+  }
+  async function submit(f) {
+    if (busy) return;
+    const v = n => (f.elements[n] ? String(f.elements[n].value || '').trim() : '');
+    const set = (t, ok) => { msg = t; msgOk = !!ok; };
+    if (!CLOUD.enabled) { set('A fiókrendszer most nem érhető el.'); render(true); return; }
+    busy = true; set('Pillanat…', true); render(true);
+    try {
+      if (f.dataset.f === 'login') { await CLOUD.signIn(v('email'), f.elements.pass.value); set('Sikeres belépés!', true); busy = false; render(true); setTimeout(done, 400); return; }
+      if (f.dataset.f === 'signup') {
+        if (v('nick').length < 2) throw new Error('nick');
+        const r = await CLOUD.signUp(v('email'), f.elements.pass.value, v('nick'));
+        busy = false;
+        if (r === 'confirm') { mode = 'confirm'; set(''); render(); return; }
+        set('Kész, a fiókod elkészült!', true); render(true); setTimeout(done, 500); return;
+      }
+      if (f.dataset.f === 'forgot') { await CLOUD.resetPass(v('email')); busy = false; set('Elküldtük! Nézd meg a leveleidet.', true); render(true); return; }
+      if (f.dataset.f === 'newpass') { await CLOUD.newPass(f.elements.pass.value); busy = false; set('Az új jelszavad elmentve.', true); render(); setTimeout(done, 700); return; }
+    } catch (e) { busy = false; set(e && e.message === 'nick' ? 'A becenév legalább 2 karakter legyen.' : CLOUD.hu(e && e.message)); render(true); }
+  }
+  function open(m, cb) { build(); mode = m || 'login'; msg = ''; msgOk = false; busy = false; if (cb !== undefined) after = cb; render(); el.classList.add('on'); }
+  let choosing = false, pend = false;
+  function done() { if (choosing) { pend = true; return; } if (el) el.classList.remove('on'); const cb = after; after = null; if (cb) cb(); }
+  function choose(cloudTxt, localTxt, cb) {
+    build();
+    el.innerHTML = `<div class="au-w" role="dialog" aria-modal="true"><h2>Két mentést találtunk</h2><p class="au-s">A fiókodban és ezen az eszközön is van haladás. Melyiket tartsuk meg? A másik elvész.</p>
+<div class="au-cmp"><div><b>A FIÓKODBAN</b>${esc(cloudTxt)}</div><div><b>EZEN AZ ESZKÖZÖN</b>${esc(localTxt)}</div></div>
+<button class="au-go" type="button" data-k="1">A FIÓKBAN LÉVŐT</button><button class="au-go sec" type="button" data-k="0">AZ EZEN AZ ESZKÖZÖN LÉVŐT</button></div>`;
+    choosing = true;
+    el.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { choosing = false; el.classList.remove('on'); const k = b.dataset.k === '1'; if (pend) { pend = false; const a = after; after = null; if (a) a(); } cb(k); }));
+    el.classList.add('on');
+  }
+  return { open, choose, close: done };
+})();
+window.AUTHUI = AUTHUI;
 
 /* ---------- Meccs vége ---------- */
 class ResultScreen extends DCLogic {
@@ -24944,11 +25181,12 @@ class X_Beall extends DCLogic {
       secTitle = 'FIÓK';
       list = [
         { isInput: true, label: 'Játékosnév', desc: 'Ez látszik a meccseken és a ranglistán (max. 12 karakter).', value: s.name, onInput: e => this.setState({ name: e.target.value }) },
-        btn('Google fiók', s.linked.google ? 'Összekapcsolva, így más eszközön is folytathatod.' : 'Kapcsold össze, hogy ne veszítsd el a haladásod.', s.linked.google ? 'KAPCSOLVA ✓' : 'ÖSSZEKAPCSOLÁS', () => { this.setState({ linked: Object.assign({}, s.linked, { google: !s.linked.google }) }); this.sfx(s.linked.google ? 'ui_click' : 'correct', 0.5); }, s.linked.google ? '' : 'gold'),
-        btn('Apple fiók', s.linked.apple ? 'Összekapcsolva.' : 'iPhone-on Apple fiókkal is beléphetsz.', s.linked.apple ? 'KAPCSOLVA ✓' : 'ÖSSZEKAPCSOLÁS', () => { this.setState({ linked: Object.assign({}, s.linked, { apple: !s.linked.apple }) }); this.sfx(s.linked.apple ? 'ui_click' : 'correct', 0.5); }, s.linked.apple ? '' : 'gold'),
-        info('Barátkód', 'Ezzel adhatnak hozzá a barátaid.', 'NORB-4821'),
-        btn('Kijelentkezés', 'Ezen az eszközön kilépsz a fiókodból.', 'KIJELENTKEZÉS', () => { this.sfx('ui_click'); this.setState({ modal: 'logout' }); }),
-        btn('Fiók törlése', 'Minden adatod végleg törlődik.', 'TÖRLÉS', () => { this.sfx('ui_cancel', 0.6); this.setState({ modal: 'delete' }); }, 'danger')
+        (CLOUD.user ? info('Bejelentkezve', CLOUD.err ? 'Most nem sikerült menteni, a játék hamarosan újrapróbálja.' : 'A haladásod automatikusan a fiókodba mentődik.', CLOUD.user.email)
+          : btn('Belépés / regisztráció', 'Most fiók nélkül játszol: a haladás csak ezen az eszközön van meg.', 'BELÉPÉS', () => { this.sfx('ui_click'); AUTHUI.open('login', null); }, 'gold')),
+        info('Google / Apple belépés', 'Hamarosan egy gombnyomással is beléphetsz.', 'HAMAROSAN'),
+        ...(CLOUD.user ? [
+          btn('Kijelentkezés', 'Ezen az eszközön kilépsz a fiókodból. A haladásod a fiókban marad.', 'KIJELENTKEZÉS', () => { this.sfx('ui_click'); this.setState({ modal: 'logout' }); }),
+          btn('Fiók törlése', 'A fiókod és minden adatod végleg törlődik.', 'TÖRLÉS', () => { this.sfx('ui_cancel', 0.6); this.setState({ modal: 'delete' }); }, 'danger')] : [])
       ];
     } else {
       secTitle = 'SÚGÓ ÉS INFORMÁCIÓK';
@@ -24984,10 +25222,10 @@ class X_Beall extends DCLogic {
       P('Mi a privát meccs?', true), P('Barátokkal játszható meccs. Értékszámot nem ad, XP-ből csak a negyedét.')
     ] };
     else if (s.modal === 'logout') md = { title: 'Kijelentkezel?', box: box(440, 190), hasSecondary: true, secondaryTxt: 'MÉGSE', secondary: close, primaryTxt: 'KIJELENTKEZÉS', primaryStyle: gold,
-      primary: () => { this.setState({ modal: null }); this.sfx('ui_click'); this.toast('A próbaverzióban nem lehet kijelentkezni.'); },
-      lines: [P(s.linked.google || s.linked.apple ? 'A haladásod a fiókodhoz van kötve, bármikor visszaléphetsz.' : 'Figyelem: nincs összekapcsolt fiókod, így kijelentkezés után a haladásod elveszhet. Előbb kapcsold össze a Google vagy Apple fiókoddal.')] };
+      primary: () => { this.setState({ modal: null }); this.sfx('ui_click'); this.toast('Kijelentkezés…'); CLOUD.signOut(); },
+      lines: [P('A haladásod a fiókodban marad, bármikor visszaléphetsz. Ezen az eszközön a játék a kezdőállapotra vált.')] };
     else if (s.modal === 'delete') md = { title: 'Biztosan törlöd a fiókod?', box: box(440, 190), hasSecondary: true, secondaryTxt: 'MÉGSE', secondary: close, primaryTxt: 'VÉGLEGES TÖRLÉS', primaryStyle: red,
-      primary: () => { this.setState({ modal: null }); this.sfx('ui_cancel', 0.6); this.toast('A próbaverzióban a fiók nem törölhető.'); },
+      primary: () => { this.setState({ modal: null }); this.sfx('ui_cancel', 0.6); this.toast('Fiók törlése…'); CLOUD.deleteAccount().catch(e => this.toast(CLOUD.hu(e && e.message))); },
       lines: [P('Minden adatod végleg törlődik: értékszám, szintek, gyűjtemény, Arany és Gyémánt. Ez nem vonható vissza.')] };
     const parts = this.parts || (this.parts = Array.from({ length: 12 }, () => {
       const x = 20 + Math.random() * 800, y = 200 + Math.random() * 180, sz = 1.5 + Math.random() * 2.5, dur = 6 + Math.random() * 6;
@@ -25942,13 +26180,23 @@ App.SCREENS["roomres"] = { name: "roomres", css: "\n\na{color:#E8C26A}a:hover{co
   lf.addEventListener('click', e => e.stopPropagation());
   lf.addEventListener('change', () => { const f = lf.files && lf.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { try { STORE.importJson(String(rd.result)); lb.textContent = 'Betöltve ✓'; setTimeout(() => location.reload(), 600); } catch (err) { lb.textContent = 'Hibás mentésfájl'; setTimeout(() => { lb.textContent = 'Mentés betöltése'; }, 2500); } }; rd.readAsText(f); lf.value = ''; });
   document.getElementById('privBtn').addEventListener('click', e => { e.stopPropagation(); PRIV.open(); });
-  const begin = () => {
+  const enter = () => { CLOUD.setBegun(); if (!STORE.s.introSeen) App.go('intro', { first: true }); else App.go('menu'); };
+  const waitReady = () => new Promise(r => { const t0 = Date.now(); const k = () => (CLOUD.ready || Date.now() - t0 > 4000) ? r() : setTimeout(k, 100); k(); });
+  const begin = async () => {
     AUDIO.unlock();
     try { const d = document.documentElement; if (d.requestFullscreen && window.innerWidth < 1100) d.requestFullscreen().then(() => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); } catch (e) {}
-    st.remove(); if (!STORE.s.introSeen) App.go('intro', { first: true }); else App.go('menu');
+    st.removeEventListener('click', begin); st.remove();
+    await waitReady();
+    if (CLOUD.enabled && !CLOUD.user && !CLOUD.guest) AUTHUI.open('login', enter); else enter();
   };
   st.addEventListener('click', begin);
+  // a kezdőképernyő szövege és gombjai a belépési állapothoz igazodnak
+  const note = st.querySelector('.n'), sv = st.querySelector('.sv'), note0 = note ? note.textContent : '';
+  CLOUD.sub(() => { if (!document.body.contains(st)) return; const u = CLOUD.user;
+    if (sv) sv.style.display = u ? 'none' : '';
+    if (note) note.textContent = u ? `Bejelentkezve: ${u.email}. A haladásod automatikusan a fiókodba mentődik.` : note0; });
   App.go('menu');
+  CLOUD.init();
 })();
 </script>
 </body></html>
