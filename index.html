@@ -23633,13 +23633,13 @@ const QDD = (() => {
     const st = document.createElement('style');
     st.textContent = `#qdd{position:absolute;inset:0;z-index:45;display:none}
 #qdd.on{display:block}
-#qdd .qd-p{position:absolute;left:592px;top:50px;width:248px;height:332px;display:flex;flex-direction:column;box-sizing:border-box;padding:2px 4px 2px;border-style:solid;border-color:transparent;border-width:44px 26px 20px;border-image:url(assets/6fda10b57cb3abcd9d49504c33d8d18b.webp) 96 58 44 / 44px 26px 20px stretch;background:radial-gradient(ellipse at 50% 30%,rgba(40,48,44,.55),rgba(0,0,0,0) 70%),linear-gradient(180deg,#121a18,#0b0f12 60%,#0a0c0f);background-clip:padding-box;filter:drop-shadow(0 14px 26px rgba(0,0,0,.85));transform-origin:50% 0;animation:qdIn .22s cubic-bezier(.2,1.2,.4,1) both;font-family:Spectral,Georgia,serif}
-@keyframes qdIn{from{opacity:0;transform:scaleY(.6) translateY(-8px)}}
-#qdd .qd-x{position:absolute;right:-12px;top:-36px;width:22px;height:22px;border:0;border-radius:50%;cursor:pointer;font-size:12px;font-weight:900;color:#F2C766;background:radial-gradient(circle at 50% 35%,#3A3028,#15100C 70%);box-shadow:0 0 0 1.5px #C9A04E,0 2px 4px rgba(0,0,0,.7)}
-#qdd .qd-t{display:flex;gap:4px;margin:0 0 6px}
-#qdd .qd-t button{flex:1;height:26px;border:0;padding:0;cursor:pointer;background:none;border-style:solid;border-color:transparent;border-width:5px 8px;border-image:url(assets/1a3d2effb4465618c36219a07e52ea7d.webp) 14 22 fill / 5px 8px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:10px;letter-spacing:.05em;color:#B9A47C;text-shadow:0 1px 2px #000}
+#qdd .qd-p{position:absolute;left:613px;top:109px;width:202px;height:200px;display:flex;flex-direction:column;box-sizing:border-box;padding:3px 3px 2px;border-radius:3px;background:radial-gradient(ellipse at 50% 0,rgba(40,46,44,.35),rgba(0,0,0,0) 70%),linear-gradient(180deg,#101214,#0B0C0F 60%,#08090C);box-shadow:0 0 6px 2px #0A0B0D;animation:qdIn .16s ease-out both;font-family:Spectral,Georgia,serif}
+@keyframes qdIn{from{opacity:0}}
+#qdd .qd-x{display:none}
+#qdd .qd-t{display:flex;gap:4px;margin:0 0 4px}
+#qdd .qd-t button{flex:1;height:22px;border:0;padding:0;cursor:pointer;background:none;border-style:solid;border-color:transparent;border-width:5px 8px;border-image:url(assets/1a3d2effb4465618c36219a07e52ea7d.webp) 14 22 fill / 5px 8px stretch;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:10px;letter-spacing:.05em;color:#B9A47C;text-shadow:0 1px 2px #000}
 #qdd .qd-t button.on{color:#FFE7A0;text-shadow:0 0 8px rgba(255,200,90,.7),0 1px 2px #000;filter:brightness(1.35) drop-shadow(0 0 4px rgba(255,200,90,.45))}
-#qdd .qd-l{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:5px;padding-right:2px}
+#qdd .qd-l{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;display:flex;flex-direction:column;gap:4px}#qdd .qd-l::-webkit-scrollbar{display:none}
 #qdd .qd-i{flex:none;box-sizing:border-box;padding:3px 6px 2px;border-style:solid;border-color:transparent;border-width:6px 8px;border-image:url(assets/1a3d2effb4465618c36219a07e52ea7d.webp) 14 22 fill / 6px 8px stretch}
 #qdd .qd-i.done{filter:drop-shadow(0 0 4px rgba(110,220,130,.55))}
 #qdd .qd-r{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
@@ -23652,7 +23652,7 @@ const QDD = (() => {
 #qdd .qd-i.done .qd-tr span{background:linear-gradient(180deg,#C8FFC8,#3ED65A 55%,#128A2A)}
 #qdd .qd-pg{width:34px;text-align:right;font-family:Cinzel,Georgia,serif;font-weight:800;font-size:10px;color:#E2D2AE;font-variant-numeric:tabular-nums}
 #qdd .qd-i.done .qd-pg{color:#8EE6A0}
-#qdd .qd-f{margin-top:5px;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:800;font-size:9.5px;letter-spacing:.03em;color:#C9B48A;text-shadow:0 1px 2px #000}`;
+#qdd .qd-f{margin-top:3px;white-space:nowrap;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:800;font-size:9.5px;letter-spacing:.03em;color:#C9B48A;text-shadow:0 1px 2px #000}`;
     document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'qdd';
     el.addEventListener('click', e => { e.stopPropagation(); if (e.target === el) close(); });
@@ -23669,13 +23669,14 @@ const QDD = (() => {
 <div class="qd-b"><div class="qd-tr"><span style="width:${Math.min(100, Math.round(q.p / q.n * 100))}%"></span></div><span class="qd-pg">${ok ? 'KÉSZ' : `${Math.min(q.p, q.n)}/${q.n}`}</span></div></div>`; }).join('');
     el.innerHTML = `<div class="qd-p" role="dialog" aria-label="Küldetések"><button type="button" class="qd-x" aria-label="Bezárás">✕</button>
 <div class="qd-t" role="tablist"><button type="button" role="tab" data-t="day" class="${tab === 'day' ? 'on' : ''}" aria-selected="${tab === 'day'}">NAPI · ${dDone}/${day.length}</button><button type="button" role="tab" data-t="week" class="${tab === 'week' ? 'on' : ''}" aria-selected="${tab === 'week'}">HETI · ${wDone}/${wk.length}</button></div>
-<div class="qd-l">${items}</div><div class="qd-f">${tab === 'day' ? `Új napi küldetések ${toMid} óra múlva` : `Új heti küldetések ${dd === 1 ? 'holnap' : dd + ' nap múlva'} (hétfőn)`}</div></div>`;
+<div class="qd-l">${items}</div><div class="qd-f">${tab === 'day' ? `Új napi küldetések ${toMid} óra múlva` : `Új heti küldetések ${dd === 1 ? 'holnap' : dd + ' nap múlva'}`}</div></div>`;
     el.querySelector('.qd-x').addEventListener('click', e => { e.stopPropagation(); close(); });
     el.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); tab = b.dataset.t; try { SND('ui_tab'); } catch (x) {} render(); }));
   }
   function open(t) { build(); tab = t || tab; render(); el.classList.add('on'); try { SND('ui_click'); } catch (e) {} }
   function close() { if (el) el.classList.remove('on'); }
-  return { open, close };
+  function toggle(t) { if (el && el.classList.contains('on')) close(); else open(t); }
+  return { open, close, toggle };
 })();
 window.QDD = QDD;
 
@@ -24037,7 +24038,7 @@ class MenuScreen extends DCLogic {
       passTxt: S.passLevel >= 50 ? 'A Season Pass végére értél!' : `${S.passXp} / ${STORE.PASS_XP} XP a ${S.passLevel + 1}. szintig`,
       leagueTxt: `${lg.toUpperCase()} LIGA`, lgMini: ASSET({ 'Bronz': 'a2322b56e551f12d31a0a13ba85007df', 'Ezüst': '97b8fb0d3883caee6ddeb12f73f5a3bc', 'Arany': 'b051702ec9c515b90b395d0e8eeadc1a', 'Platina': 'f5abbb4a9de44acfa4dcf90baa2ca7e2', 'Gyémánt': 'e76de3cafb7aaeb6fc856b27a68a5bbf', 'Bajnok': 'a574f62dc36a8543b166cee6e958ca2a' }[lg]), rating: fmt(S.rating), weekTxt: `${weekDone} / 5`, questNew: 'NAPI · HETI ▾',
       toast: s.toast, toastKey: `--k:${s.toastN}${s.toastLong ? ';animation-duration:6.5s' : ''}`,
-      showWeekly: () => QDD.open('week'), showQuests: () => QDD.open('day'),
+      showWeekly: () => QDD.open('week'), showQuests: () => QDD.toggle('day'),
       seasonTxt: 'Beta Season'
     }, tabV);
   }
