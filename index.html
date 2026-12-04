@@ -28774,6 +28774,7 @@ const NOTIF = (() => {
     const st = r.state === 'accepted' ? 'ok' : r.state === 'declined' ? 'no' : '';
     if (r.kind === 'friend_req') return { id: 's' + r.id, sid: r.id, ref: r.ref, kind: 'friendReq', from: r.from_name || 'Játékos', st, read: !!r.read_at || !!st, t: toMs(r.created_at), srv: 1 };
     if (r.kind === 'friend_ok') return { id: 's' + r.id, sid: r.id, kind: 'friend', title: 'Barátkérés elfogadva', body: `${r.from_name || 'Egy játékos'} elfogadta a barátkérésedet.`, read: !!r.read_at, t: toMs(r.created_at), srv: 1 };
+    if (r.kind === 'message') return { id: 's' + r.id, sid: r.id, kind: 'message', from: r.from_name || 'Játékos', fromId: r.from_id, title: `Üzenet tőle: ${r.from_name || 'Játékos'}`, body: r.body || '', read: !!r.read_at, t: toMs(r.created_at), srv: 1 };
     return { id: 's' + r.id, sid: r.id, kind: 'info', title: r.title || 'Értesítés', body: r.body || '', read: !!r.read_at, t: toMs(r.created_at), srv: 1 };
   }
   async function load() {
@@ -28823,6 +28824,7 @@ const NOTIF = (() => {
   }
   const decided = name => { const x = list().find(y => y.kind === 'friendReq' && y.from === name); return x ? x.st || 'req' : null; };
   const icon = k => k === 'friendReq' ? '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="9" cy="8" r="4" fill="#F2C766"/><path d="M1.5 21c.6-4.6 3.6-7 7.5-7s6.9 2.4 7.5 7z" fill="#F2C766"/><path d="M19 7v8M15 11h8" stroke="#9DF0AE" stroke-width="2.4" stroke-linecap="round"/></svg>'
+    : k === 'message' ? '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 5h18v11H9l-5 4v-4H3z" fill="#F2C766"/><path d="M7 9h10M7 12h7" stroke="#3A2306" stroke-width="1.6" stroke-linecap="round"/></svg>'
     : k === 'friend' ? '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 21s-8-5.2-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.8-8 11-8 11z" fill="#FF9C8A"/></svg>'
     : '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3a6 6 0 0 0-6 6v4l-2 4h16l-2-4V9a6 6 0 0 0-6-6z" fill="#F2C766"/><circle cx="12" cy="20" r="2" fill="#F2C766"/></svg>';
   function rowsHtml() {
@@ -28833,7 +28835,8 @@ const NOTIF = (() => {
       const title = req ? `${esc(x.from)} barátnak jelölt` : esc(x.title);
       const body = req ? (x.st === 'ok' ? 'Elfogadtad – mostantól barátok vagytok.' : x.st === 'no' ? 'Elutasítottad a kérést.' : (x.srv ? 'Szeretne a barátod lenni.' : `${STORE.fmt(x.r || 1000)} pont · Szeretne a barátod lenni.`)) : esc(x.body);
       const act = req && !x.st ? `<div class="nt-act"><button type="button" class="nt-b ok" data-ok="${x.srv ? '#' + x.ref : esc(x.from)}">ELFOGADOM</button><button type="button" class="nt-b no" data-no="${x.srv ? '#' + x.ref : esc(x.from)}">ELUTASÍTOM</button></div>` : '';
-      return `<div class="nt-row${x.read ? '' : ' new'}"><div class="nt-ic">${icon(x.kind)}</div><div class="nt-tx"><div class="nt-tt">${title}${x.read ? '' : '<i class="nt-dot" aria-label="új"></i>'}</div><div class="nt-bd">${body}</div>${act}</div><div class="nt-ago">${ago(x.t)}</div></div>`;
+      const rp = x.kind === 'message' && x.fromId ? `<div class="nt-act"><button type="button" class="nt-b ok" data-rep="${esc(x.fromId)}" data-n="${esc(x.from)}">VÁLASZ</button></div>` : '';
+      return `<div class="nt-row${x.read ? '' : ' new'}"><div class="nt-ic">${icon(x.kind)}</div><div class="nt-tx"><div class="nt-tt">${title}${x.read ? '' : '<i class="nt-dot" aria-label="új"></i>'}</div><div class="nt-bd nt-pre">${body}</div>${act}${rp}</div><div class="nt-ago">${ago(x.t)}</div></div>`;
     }).join('') : '';
     const fresh = L.filter(x => !x.read || (x.kind === 'friendReq' && !x.st)), old = L.filter(x => fresh.indexOf(x) < 0);
     return sec('FRISS', fresh) + sec('KORÁBBI', old);
@@ -28845,7 +28848,7 @@ const NOTIF = (() => {
     if (R.friends == null) return add + '<div class="nt-empty">Betöltés…</div>';
     if (R.ferr) return add + `<div class="nt-empty">${esc(R.ferr)}</div>`;
     if (!R.friends.length) return add + '<div class="nt-empty">Még nincs barátod. Írd be egy játékos nevét, és jelöld be!</div>';
-    return add + R.friends.map(f => `<div class="nt-row"><div class="nt-ic"><span class="nt-av">${esc((f.username || '?').charAt(0).toUpperCase())}</span><i class="nt-on${onl(f.user_id) ? ' y' : ''}"></i></div><div class="nt-tx"><div class="nt-tt">${esc(f.username)}</div><div class="nt-bd">${STORE.fmt(f.rating || 1000)} pont · ${onl(f.user_id) ? '<span style="color:#9DF0AE">Online</span>' : 'Offline'}</div></div><button type="button" class="nt-b no nt-del" data-del="${esc(f.user_id)}" data-n="${esc(f.username)}">TÖRLÉS</button></div>`).join('');
+    return add + R.friends.map(f => `<div class="nt-row"><div class="nt-ic"><span class="nt-av">${esc((f.username || '?').charAt(0).toUpperCase())}</span><i class="nt-on${onl(f.user_id) ? ' y' : ''}"></i></div><div class="nt-tx"><div class="nt-tt">${esc(f.username)}</div><div class="nt-bd">${STORE.fmt(f.rating || 1000)} pont · ${onl(f.user_id) ? '<span style="color:#9DF0AE">Online</span>' : 'Offline'}</div></div><div class="nt-fa"><button type="button" class="nt-b ok nt-del" data-rep="${esc(f.user_id)}" data-n="${esc(f.username)}">ÜZENET</button><button type="button" class="nt-b no nt-del" data-del="${esc(f.user_id)}" data-n="${esc(f.username)}">TÖRLÉS</button></div></div>`).join('');
   }
   const tabsHtml = () => `<div class="nt-tabs"><button type="button" class="nt-tab${R.tab === 'msg' ? ' on' : ''}" data-tab="msg">ÜZENETEK${unread() ? ` (${label(unread())})` : ''}</button><button type="button" class="nt-tab${R.tab === 'fr' ? ' on' : ''}" data-tab="fr">BARÁTAIM</button></div>`;
   let css = false;
@@ -28872,7 +28875,9 @@ const NOTIF = (() => {
 .nt-msg{min-height:14px;margin:0 2px 4px;font-size:11.5px;font-weight:700;color:#E2D2AE}.nt-msg.err{color:#FFB4A6}.nt-msg.ok{color:#9DF0AE}
 .nt-av{font-family:'Cinzel Decorative',Cinzel,Georgia,serif;font-weight:900;font-size:14px;color:#F6D27A}
 .nt-ic{position:relative}.nt-on{position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#6B6256;box-shadow:0 0 0 1.5px #15100C}.nt-on.y{background:#4FD35A;box-shadow:0 0 0 1.5px #15100C,0 0 6px #4FD35A}
-.nt-del{align-self:center;width:84px}
+.nt-del{align-self:center;width:84px}.nt-fa{display:flex;flex-direction:column;gap:5px;align-self:center}.nt-pre{white-space:pre-wrap;word-break:break-word}
+.nt-ta{width:100%;height:120px;box-sizing:border-box;resize:none;padding:8px 10px;border-radius:8px;border:0;outline:0;background:linear-gradient(180deg,#0A0808,#1E1A18);box-shadow:inset 0 1px 2px #000,0 0 0 1px rgba(201,160,78,.55);font-family:Spectral,Georgia,serif;font-weight:600;font-size:14px;line-height:18px;color:#F3E6C8}
+.nt-ta:focus{box-shadow:inset 0 1px 2px #000,0 0 0 1.5px #F2C766}.nt-cc{text-align:right;font-size:10.5px;font-weight:700;color:#9C8A66;margin-top:3px}
 .nt-empty{padding:30px 0;text-align:center;font-weight:700;color:#9C8A66}
 .nt-bell{position:absolute;z-index:5;padding:0;border:0;border-radius:50%;cursor:pointer;background:url(assets/notif_bell_btn.webp) center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));transition:transform .08s,filter .15s}
 .nt-bell:hover{filter:drop-shadow(0 2px 3px rgba(0,0,0,.6)) brightness(1.12)}.nt-bell:active{transform:translateY(2px)}
@@ -28917,6 +28922,10 @@ const NOTIF = (() => {
       };
       if (send) send.addEventListener('click', e => { e.stopPropagation(); go(); });
       if (inp) { inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') go(); }); ['pointerdown', 'touchstart', 'click'].forEach(ev => inp.addEventListener(ev, e => e.stopPropagation())); }
+      b.querySelectorAll('[data-rep]').forEach(x => x.addEventListener('click', e => {
+        e.stopPropagation(); try { SND('ui_click', 0.5); } catch (z) {} const to = { user_id: x.dataset.rep, username: x.dataset.n };
+        KPOP.close(); setTimeout(() => compose(to), 180);
+      }));
       b.querySelectorAll('[data-del]').forEach(x => x.addEventListener('click', async e => {
         e.stopPropagation();
         if (!x.dataset.sure) { x.dataset.sure = '1'; x.textContent = 'BIZTOS?'; return; }
@@ -28932,6 +28941,31 @@ const NOTIF = (() => {
         save(); }, 400); },
       onClose: () => { elRef = null; subs.length = 0; } });
   }
+  // üzenetíró ablak egy másik játékosnak
+  function compose(to) {
+    addCss();
+    if (!srv()) { try { C().toast('Üzenetet küldeni csak belépve tudsz.'); } catch (e) {} if (C() && !C().user) try { AUTHUI.open('login', null); } catch (e) {} return; }
+    let busy = false;
+    KPOP.open({ title: `Üzenet: ${esc(to.username || 'Játékos')}`, w: 520, h: 300, html:
+      `<textarea class="nt-ta" maxlength="300" placeholder="Írd ide az üzenetedet…" aria-label="Üzenet szövege"></textarea><div class="nt-cc">0 / 300</div><div class="nt-msg" role="status"></div>`,
+      btns: [{ t: 'KÜLDÉS', kind: 'gold', on: el => {
+        if (busy) return false; const ta = el.querySelector('.nt-ta'), m = el.querySelector('.nt-msg'), v = (ta.value || '').trim();
+        if (!v) { m.className = 'nt-msg err'; m.textContent = 'Írj valamit az üzenetbe.'; return false; }
+        busy = true; m.className = 'nt-msg'; m.textContent = 'Küldés…';
+        rpc('send_message', { p_to: to.user_id, p_text: v }).then(() => { try { SND('mm_found', 0.6); } catch (z) {} KPOP.close(); try { C().toast(`Üzenet elküldve ${to.username || ''} részére.`); } catch (z) {} })
+          .catch(er => { busy = false; m.className = 'nt-msg err'; m.textContent = (er && er.message) || 'Nem sikerült elküldeni.'; });
+        return false;
+      } }, { t: 'MÉGSE', kind: 'dark' }],
+      onShow: el => {
+        const ta = el.querySelector('.nt-ta'), cc = el.querySelector('.nt-cc');
+        ['pointerdown', 'touchstart', 'click', 'keydown'].forEach(ev => ta.addEventListener(ev, e => e.stopPropagation()));
+        ta.addEventListener('input', () => { cc.textContent = `${ta.value.length} / 300`; });
+        setTimeout(() => { try { ta.focus(); } catch (e) {} }, 250);
+      } });
+  }
+  async function friendStatus(uid) { if (!srv() || !uid) return null; try { const d = await rpc('friend_status', { p_user: uid }); return d && d[0] ? d[0] : { status: 'none', req_id: null }; } catch (e) { return null; } }
+  async function sendFriend(name) { const r = await rpc('send_friend_request', { p_username: name }); load(); return r; }
+  async function respond(id, ok) { await rpc('respond_friend_request', { p_id: id, p_accept: ok }); load(); }
   // csengő a főmenü profilsávja mellett, piros számlálóval
   let bell = null, lastN = -1;
   function paint() {
@@ -28956,7 +28990,7 @@ const NOTIF = (() => {
   // belépés/kilépés figyelése és időnkénti frissítés (ha az élő kapcsolat kiesne)
   setTimeout(() => { try { C() && C().sub(() => { if (srv() && R.uid !== C().user.id) load(); else if (!srv() && R.uid) { R.uid = null; R.list = []; paint(); } }); } catch (e) {} }, 0);
   setInterval(() => { if (srv() && !document.hidden) load(); }, 60000);
-  return { open, add: o => add(o), list, unread, resolve, decided, sync, sub: f => subs.push(f) };
+  return { open, add: o => add(o), list, unread, resolve, decided, sync, sub: f => subs.push(f), compose, friendStatus, sendFriend, respond, srvOn: srv };
 })();
 window.NOTIF = NOTIF;
 
@@ -30757,7 +30791,7 @@ class X_Profil extends DCLogic {
       seasons: [['2026 Ősz', 'Gyémánt', 'folyamatban'], ['2026 Nyár', 'Bajnok', 'Bajnok cím · Top 3'], ['2026 Tavasz', 'Gyémánt', 'Gyémánt szezonkeret'], ['2026 Tél', 'Platina', 'Platina szezonkeret']],
       badges: ['first', 'hundred', 'storm', 'summer', 'flawless', 'geo', 'top3']
     };
-    PROFIL_FILL(this); if (props && props.prof) { PROFIL_OTHER(this, props.prof); this.seenIv = setInterval(() => { if (!this.props.prof) return; const ns = SEEN_TXT(this.props.prof.user_id, this.props.prof.last_seen || this.props.prof.updated_at); if (!this.other.seen || ns.t !== this.other.seen.t) { this.other.seen = ns; this.setState({ seenK: Date.now() }); } }, 3000); } this.state = { tab: 'stats', equipped: Object.assign({}, STORE.s.equipped), cat: 'pawn', friend: 0, toast: '', toastN: 0, drag: false, sound: true };
+    PROFIL_FILL(this); if (props && props.prof) { PROFIL_OTHER(this, props.prof); if (window.NOTIF) NOTIF.friendStatus(props.prof.user_id).then(st => { if (!st) return; this.reqId = st.req_id; const f = { friends: 2, sent: 1, received: 3 }[st.status] || 0; if (this.props.prof) this.setState({ friend: f }); }); this.seenIv = setInterval(() => { if (!this.props.prof) return; const ns = SEEN_TXT(this.props.prof.user_id, this.props.prof.last_seen || this.props.prof.updated_at); if (!this.other.seen || ns.t !== this.other.seen.t) { this.other.seen = ns; this.setState({ seenK: Date.now() }); } }, 3000); } this.state = { tab: 'stats', equipped: Object.assign({}, STORE.s.equipped), cat: 'pawn', friend: 0, toast: '', toastN: 0, drag: false, sound: true };
   }
   componentWillUnmount() { clearInterval(this.seenIv); (this.to || []).forEach(clearTimeout); try { this.ac && this.ac.close(); } catch (e) {} }
   componentDidUpdate() { const v = this.props.nezet; if (v !== this.lastV) { this.lastV = v; const tr = document.querySelector('.pr-track'); if (tr) tr.scrollLeft = 0; } }
@@ -31028,7 +31062,7 @@ class X_Profil extends DCLogic {
       const x = 20 + Math.random() * 800, y = 200 + Math.random() * 180, sz = 1.5 + Math.random() * 2.5, dur = 6 + Math.random() * 6;
       return { style: `left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;width:${sz.toFixed(1)}px;height:${sz.toFixed(1)}px;background:rgba(255,226,160,.85);box-shadow:0 0 6px rgba(255,210,120,.9);--dx:${((Math.random() - .5) * 40).toFixed(0)}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(Math.random() * dur).toFixed(1)}s` };
     }));
-    const fr = ['BARÁT +', 'KÉRÉS ELKÜLDVE', 'BARÁTOD ✓'][s.friend];
+    const fr = ['BARÁT +', 'KÉRÉS ELKÜLDVE', 'BARÁTOD ✓', 'ELFOGADOM'][s.friend];
     return { ...this.curVals(typeof STORE !== 'undefined' ? STORE.s.gold : 48250, typeof STORE !== 'undefined' ? STORE.s.gems : 1240),
       p, ...lgV, ...pawnV, tabs, tabNote, tiles, places, topics, cards, seasons, badgeRows, parts,
       badgeCount: `${gotB.length} / ${ACH.LIST.length}`,
@@ -31042,13 +31076,21 @@ class X_Profil extends DCLogic {
       pDown: e => this.pDown(e), pMove: e => this.pMove(e), pUp: () => this.pUp(),
       right: () => { const tr = document.querySelector('.pr-track'); if (tr) tr.scrollBy({ left: 270, behavior: 'smooth' }); this.sfx('ui_tab', 0.5); },
       btnATxt: other ? fr : 'KINÉZET',
-      btnAStyle: `left:63px;top:279px;width:86px;height:24px;font-size:${other && s.friend === 1 ? 7.5 : 9}px;border-image:url(${other && s.friend === 0 ? 'assets/13f569fc3b941bc24b679039f48e29f1.webp' : 'assets/99d232d5d4eca0b3df7d1dfd620fef30.webp'}) 0 ${other && s.friend === 0 ? 80 : 60} fill / 0 ${other && s.friend === 0 ? 12 : 15}px stretch;color:${other && s.friend === 0 ? '#3A2306' : other && s.friend === 2 ? '#BFF5C0' : '#F2C766'};text-shadow:${other && s.friend === 0 ? '0 1px 0 rgba(255,246,214,.7)' : '0 1px 2px #000'}`,
+      btnAStyle: `left:63px;top:279px;width:86px;height:24px;font-size:${other && s.friend === 1 ? 7.5 : 9}px;border-image:url(${other && (s.friend === 0 || s.friend === 3) ? 'assets/13f569fc3b941bc24b679039f48e29f1.webp' : 'assets/99d232d5d4eca0b3df7d1dfd620fef30.webp'}) 0 ${other && (s.friend === 0 || s.friend === 3) ? 80 : 60} fill / 0 ${other && (s.friend === 0 || s.friend === 3) ? 12 : 15}px stretch;color:${other && (s.friend === 0 || s.friend === 3) ? '#3A2306' : other && s.friend === 2 ? '#BFF5C0' : '#F2C766'};text-shadow:${other && (s.friend === 0 || s.friend === 3) ? '0 1px 0 rgba(255,246,214,.7)' : '0 1px 2px #000'}`,
       btnA: () => {
         if (!other) { this.setTab('coll'); return; }
+        const pr = this.props.prof;
+        if (pr) {
+          if (!(window.NOTIF && NOTIF.srvOn())) { this.sfx('ui_click'); this.toast('Barátot jelölni csak belépve tudsz.'); return; }
+          if (s.friend === 0) { this.setState({ friend: 1 }); NOTIF.sendFriend(pr.username).then(r => { this.sfx('mm_found', 0.6); if (r === 'accepted') { this.setState({ friend: 2 }); this.toast(`${pr.username} mostantól a barátod!`); } else this.toast(`Barátkérés elküldve ${pr.username} részére.`); }).catch(er => { this.setState({ friend: 0 }); this.toast((er && er.message) || 'Nem sikerült elküldeni.'); }); }
+          else if (s.friend === 3 && this.reqId) { NOTIF.respond(this.reqId, true).then(() => { this.setState({ friend: 2 }); this.sfx('correct', 0.45); this.toast(`${pr.username} mostantól a barátod!`); }).catch(() => this.toast('Nem sikerült, próbáld újra.')); }
+          else this.sfx('ui_click');
+          return;
+        }
         if (s.friend === 0) { this.setState({ friend: 1 }); this.sfx('mm_found', 0.6); this.toast(`Barátkérés elküldve ${D.name} részére.`); this.later(() => { this.setState({ friend: 2 }); this.sfx('correct', 0.45); this.toast(`${D.name} elfogadta a kérésedet!`); if (window.NOTIF) NOTIF.add({ kind: 'friend', title: 'Barátkérés elfogadva', body: `${D.name} elfogadta a barátkérésedet.` }); }, 2800); }
         else this.sfx('ui_click');
       },
-      btnB: () => { this.sfx('ui_click'); NOTIF.open(); },
+      btnB: () => { this.sfx('ui_click'); if (other && this.props.prof) NOTIF.compose(this.props.prof); else NOTIF.open(); },
       bigBtn: other ? 'KIHÍVÁS' : 'RANGLISTA',
       bigClick: () => { this.sfx(other ? 'ui_play' : 'ui_click', 0.8); if (other) this.toast(`Kihívás elküldve ${D.name} részére.`); else App.go('rang'); },
       acctShow: !other && !!(window.CLOUD && CLOUD.enabled), acctLabel: window.CLOUD && CLOUD.user ? 'KIJELENTKEZÉS' : 'BELÉPÉS',
