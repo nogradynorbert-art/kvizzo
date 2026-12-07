@@ -30586,7 +30586,7 @@ class X_Bolt extends DCLogic {
   renderVals() {
     const s = this.state, I = this.I;
     const fmt = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    const FR = { 'Gyakori': 'assets/mb/card_comm.webp?v=4', 'Ritka': 'assets/mb/card_rare.webp?v=4', 'Epikus': 'assets/mb/card_epic.webp?v=4', 'Legendás': 'assets/mb/card_leg.webp?v=4' };
+    const FR = { 'Gyakori': 'assets/mb/card2_comm.webp?v=4', 'Ritka': 'assets/mb/card2_rare.webp?v=4', 'Epikus': 'assets/mb/card2_epic.webp?v=4', 'Legendás': 'assets/mb/card2_leg.webp?v=4' };
     const RC = { 'Gyakori': '#9EE8A6', 'Ritka': '#8CCBF5', 'Epikus': '#C79BFF', 'Legendás': '#FFC24A' };
     const GL = { 'Gyakori': 'rgba(200,170,110,.35)', 'Ritka': 'rgba(79,163,224,.45)', 'Epikus': 'rgba(160,107,232,.5)', 'Legendás': 'rgba(255,160,50,.6)' };
     const CATN = { pawn: 'Bábu', effect: 'Effekt', frame: 'Keret', emote: 'Emote', win: 'Győzelmi effekt', set: 'Szett' };
@@ -30598,7 +30598,7 @@ class X_Bolt extends DCLogic {
       const on = s.tab === k;
       return {
         label, img: ic.img || '', svg: ic.svg || '', pressed: on ? 'true' : 'false', go: () => this.setTab(k),
-        style: `top:${(66 + i * 39.5).toFixed(1)}px;border-image-source:url(${on ? 'assets/mb/tab_on.webp?v=4' : 'assets/mb/tab_off.webp?v=4'});border-image-slice:0 40 fill;border-image-width:0 16px${on ? ';filter:drop-shadow(0 0 6px rgba(255,205,100,.45))' : ''}`
+        style: `top:${(66 + i * 39.5).toFixed(1)}px;border-image-source:url(${on ? 'assets/mb/tabg_on.webp?v=4' : 'assets/mb/tabg_off.webp?v=4'});border-image-slice:0 45 fill;border-image-width:0 18px${on ? ';filter:drop-shadow(0 0 6px rgba(255,205,100,.45))' : ''}`
       };
     });
     const card = (it, x, y, w, h, priceOverride, disc) => {
@@ -30636,7 +30636,7 @@ class X_Bolt extends DCLogic {
         return {
           name: money ? p.name : `${fmt(p.n)} Gyémánt`, rar: money ? 'CSAK PÉNZÉRT' : `${(p.ft / p.n).toFixed(1).replace('.', ',')} FT / GYÉMÁNT`, disc: p.tag,
           cls: 'bo-card' + ((money ? p.rar === 'Legendás' : i === 6) ? ' bo-leg' : ''), pos: `left:${x}px;top:56px;width:${w}px;height:${h}px`,
-          frame: money ? (p.rar === 'Ritka' ? 'assets/mb/card_rare.webp?v=4' : 'assets/mb/card_leg.webp?v=4') : top ? 'assets/mb/card_epic.webp?v=4' : 'assets/mb/card_rare.webp?v=4',
+          frame: money ? (p.rar === 'Ritka' ? 'assets/mb/card2_rare.webp?v=4' : 'assets/mb/card2_leg.webp?v=4') : top ? 'assets/mb/card2_epic.webp?v=4' : 'assets/mb/card2_rare.webp?v=4',
           frameStyle: `position:absolute;inset:0;width:${w}px;height:${h}px`,
           visBox: 'position:absolute;left:0;right:0;top:24px;height:84px;display:flex;align-items:center;justify-content:center',
           img: p.img, svg: '', imgStyle: money ? 'width:76px;height:76px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7)) drop-shadow(0 0 8px rgba(255,190,90,.5))' : `width:${66 + Math.min(i, 5) * 7}px;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7)) drop-shadow(0 0 ${4 + i * 2}px rgba(120,210,255,.5))`,
@@ -30656,7 +30656,7 @@ class X_Bolt extends DCLogic {
         return {
           name: `${fmt(p.n + p.bonus)} Arany`, rar: p.bonus ? `${fmt(p.n)} + ${fmt(p.bonus)} BÓNUSZ` : 'ALAPCSOMAG', disc: p.tag,
           cls: 'bo-card' + (i === 3 ? ' bo-leg' : ''), pos: `left:${x}px;top:56px;width:${w}px;height:${h}px`,
-          frame: i >= 2 ? 'assets/mb/card_leg.webp?v=4' : 'assets/mb/card_comm.webp?v=4', frameStyle: `position:absolute;inset:0;width:${w}px;height:${h}px`,
+          frame: i >= 2 ? 'assets/mb/card2_leg.webp?v=4' : 'assets/mb/card2_comm.webp?v=4', frameStyle: `position:absolute;inset:0;width:${w}px;height:${h}px`,
           visBox: 'position:absolute;left:0;right:0;top:24px;height:84px;display:flex;align-items:center;justify-content:center',
           img: p.img, svg: '', imgStyle: `width:${76 + i * 10}px;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7)) drop-shadow(0 0 ${4 + i * 3}px rgba(255,200,90,.55))`,
           nameStyle: 'position:absolute;left:4px;right:4px;top:122px;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:14px;line-height:16px;color:#FFE7A0;text-shadow:0 1px 2px #000',
@@ -31085,7 +31085,7 @@ class X_Profil extends DCLogic {
         cls: 'pr-card' + (it.rar === 'Legendás' && own ? ' pr-leg' : ''),
         pos: `left:${2 + Math.floor(i / 2) * (W + 8)}px;top:${2 + (i % 2) * (H + 6)}px;width:${W}px;height:${H}px`,
         dim: own ? 'position:absolute;inset:0' : 'position:absolute;inset:0;filter:grayscale(.75) brightness(.5)',
-        frame: ({ 'Gyakori': 'assets/mb/card_comm.webp?v=4', 'Ritka': 'assets/mb/card_rare.webp?v=4', 'Epikus': 'assets/mb/card_epic.webp?v=4', 'Legendás': 'assets/mb/card_leg.webp?v=4' })[it.rar], frameStyle: `position:absolute;inset:0;width:${W}px;height:${H}px`,
+        frame: ({ 'Gyakori': 'assets/mb/card2_comm.webp?v=4', 'Ritka': 'assets/mb/card2_rare.webp?v=4', 'Epikus': 'assets/mb/card2_epic.webp?v=4', 'Legendás': 'assets/mb/card2_leg.webp?v=4' })[it.rar], frameStyle: `position:absolute;inset:0;width:${W}px;height:${H}px`,
         visBox: v.board ? 'position:absolute;left:9px;right:9px;top:8px;height:32px;border-radius:4px;overflow:hidden' : 'position:absolute;left:0;right:0;top:6px;height:36px;display:flex;align-items:center;justify-content:center',
         img: v.board ? I.board : (v.img || ''), svg: v.svg || '',
         imgStyle: v.board ? `width:100%;height:100%;object-fit:cover;filter:${v.f || 'none'}` : `width:${it.cat === 'pawn' || it.cat === 'icon' ? 38 : it.cat === 'frame' ? 42 : 30}px;height:${it.cat === 'pawn' || it.cat === 'icon' ? 38 : it.cat === 'frame' ? 42 : 30}px;filter:${v.f || ''} drop-shadow(0 3px 4px rgba(0,0,0,.7))`,
@@ -31771,7 +31771,7 @@ class X_Beall extends DCLogic {
     const tabs = TABS.map(([k, label, icon], i) => {
       const on = s.tab === k;
       return { label, icon, pressed: on ? 'true' : 'false', go: () => this.setTab(k),
-        img: `assets/mt/${['i_note', 'i_pad', 'i_star', 'i_people', 'i_info'][i]}.webp?v=4`, imgSt: `width:26px;height:26px;object-fit:contain;flex:none${on ? ';filter:brightness(.28) sepia(1) saturate(3)' : ''}`, style: on ? `left:23.8px;top:${(97.1 + i * 47.6).toFixed(1)}px;width:167.5px;height:46.6px;background-image:url(assets/mt/tab_on.webp?v=4);color:#3A2306;text-shadow:0 1px 0 rgba(255,240,200,.5)` : `left:26px;top:${(99.5 + i * 47.6).toFixed(1)}px;width:164px;height:41.9px;background-image:url(assets/mt/tab_off.webp?v=4);color:#F2C766;text-shadow:0 1px 2px #000` };
+        img: `assets/mt/${['i_note', 'i_pad', 'i_star', 'i_people', 'i_info'][i]}.webp?v=4`, imgSt: `width:26px;height:26px;object-fit:contain;flex:none${on ? ';filter:brightness(.28) sepia(1) saturate(3)' : ''}`, style: on ? `left:23.8px;top:${(97.1 + i * 47.6).toFixed(1)}px;width:167.5px;height:46.6px;background-image:url(assets/mb/tabg_on.webp?v=4);color:#3A2306;text-shadow:0 1px 0 rgba(255,240,200,.5)` : `left:26px;top:${(99.5 + i * 47.6).toFixed(1)}px;width:164px;height:41.9px;background-image:url(assets/mb/tabg_off.webp?v=4);color:#F2C766;text-shadow:0 1px 2px #000` };
     });
     const row = (o, i) => Object.assign({ isToggle: false, isSlider: false, isSeg: false, isButton: false, isInput: false, isInfo: false, desc: '',
       style: `min-height:47px;box-sizing:border-box;margin-bottom:3px;display:flex;align-items:center;gap:14px;padding:4px 14px 4px 15px;border-radius:11px;background:linear-gradient(180deg,rgba(30,21,14,.85),rgba(14,10,7,.85));box-shadow:inset 0 0 0 1px rgba(200,150,63,.55),inset 0 1px 0 rgba(255,220,150,.08)`,
