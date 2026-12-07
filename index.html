@@ -30586,7 +30586,7 @@ class X_Bolt extends DCLogic {
   renderVals() {
     const s = this.state, I = this.I;
     const fmt = x => String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    const FR = { 'Gyakori': 'assets/mb/card2_comm.webp?v=4', 'Ritka': 'assets/mb/card2_rare.webp?v=4', 'Epikus': 'assets/mb/card2_epic.webp?v=4', 'Legendás': 'assets/mb/card2_leg.webp?v=4' };
+    const FR = { 'Gyakori': 'assets/mb/card3_comm.webp?v=4', 'Ritka': 'assets/mb/card3_rare.webp?v=4', 'Epikus': 'assets/mb/card3_epic.webp?v=4', 'Legendás': 'assets/mb/card3_leg.webp?v=4' };
     const RC = { 'Gyakori': '#9EE8A6', 'Ritka': '#8CCBF5', 'Epikus': '#C79BFF', 'Legendás': '#FFC24A' };
     const GL = { 'Gyakori': 'rgba(200,170,110,.35)', 'Ritka': 'rgba(79,163,224,.45)', 'Epikus': 'rgba(160,107,232,.5)', 'Legendás': 'rgba(255,160,50,.6)' };
     const CATN = { pawn: 'Bábu', effect: 'Effekt', frame: 'Keret', emote: 'Emote', win: 'Győzelmi effekt', set: 'Szett' };
@@ -30636,7 +30636,7 @@ class X_Bolt extends DCLogic {
         return {
           name: money ? p.name : `${fmt(p.n)} Gyémánt`, rar: money ? 'CSAK PÉNZÉRT' : `${(p.ft / p.n).toFixed(1).replace('.', ',')} FT / GYÉMÁNT`, disc: p.tag,
           cls: 'bo-card' + ((money ? p.rar === 'Legendás' : i === 6) ? ' bo-leg' : ''), pos: `left:${x}px;top:56px;width:${w}px;height:${h}px`,
-          frame: money ? (p.rar === 'Ritka' ? 'assets/mb/card2_rare.webp?v=4' : 'assets/mb/card2_leg.webp?v=4') : top ? 'assets/mb/card2_epic.webp?v=4' : 'assets/mb/card2_rare.webp?v=4',
+          frame: money ? (p.rar === 'Ritka' ? 'assets/mb/card3_rare.webp?v=4' : 'assets/mb/card3_leg.webp?v=4') : top ? 'assets/mb/card3_epic.webp?v=4' : 'assets/mb/card3_rare.webp?v=4',
           frameStyle: `position:absolute;inset:0;width:${w}px;height:${h}px`,
           visBox: 'position:absolute;left:0;right:0;top:24px;height:84px;display:flex;align-items:center;justify-content:center',
           img: p.img, svg: '', imgStyle: money ? 'width:76px;height:76px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7)) drop-shadow(0 0 8px rgba(255,190,90,.5))' : `width:${66 + Math.min(i, 5) * 7}px;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7)) drop-shadow(0 0 ${4 + i * 2}px rgba(120,210,255,.5))`,
@@ -30656,7 +30656,7 @@ class X_Bolt extends DCLogic {
         return {
           name: `${fmt(p.n + p.bonus)} Arany`, rar: p.bonus ? `${fmt(p.n)} + ${fmt(p.bonus)} BÓNUSZ` : 'ALAPCSOMAG', disc: p.tag,
           cls: 'bo-card' + (i === 3 ? ' bo-leg' : ''), pos: `left:${x}px;top:56px;width:${w}px;height:${h}px`,
-          frame: i >= 2 ? 'assets/mb/card2_leg.webp?v=4' : 'assets/mb/card2_comm.webp?v=4', frameStyle: `position:absolute;inset:0;width:${w}px;height:${h}px`,
+          frame: i >= 2 ? 'assets/mb/card3_leg.webp?v=4' : 'assets/mb/card3_comm.webp?v=4', frameStyle: `position:absolute;inset:0;width:${w}px;height:${h}px`,
           visBox: 'position:absolute;left:0;right:0;top:24px;height:84px;display:flex;align-items:center;justify-content:center',
           img: p.img, svg: '', imgStyle: `width:${76 + i * 10}px;height:auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.7)) drop-shadow(0 0 ${4 + i * 3}px rgba(255,200,90,.55))`,
           nameStyle: 'position:absolute;left:4px;right:4px;top:122px;text-align:center;font-family:Cinzel,Georgia,serif;font-weight:900;font-size:14px;line-height:16px;color:#FFE7A0;text-shadow:0 1px 2px #000',
@@ -31085,7 +31085,7 @@ class X_Profil extends DCLogic {
         cls: 'pr-card' + (it.rar === 'Legendás' && own ? ' pr-leg' : ''),
         pos: `left:${2 + Math.floor(i / 2) * (W + 8)}px;top:${2 + (i % 2) * (H + 6)}px;width:${W}px;height:${H}px`,
         dim: own ? 'position:absolute;inset:0' : 'position:absolute;inset:0;filter:grayscale(.75) brightness(.5)',
-        frame: ({ 'Gyakori': 'assets/mb/card2_comm.webp?v=4', 'Ritka': 'assets/mb/card2_rare.webp?v=4', 'Epikus': 'assets/mb/card2_epic.webp?v=4', 'Legendás': 'assets/mb/card2_leg.webp?v=4' })[it.rar], frameStyle: `position:absolute;inset:0;width:${W}px;height:${H}px`,
+        frame: ({ 'Gyakori': 'assets/mb/card3_comm.webp?v=4', 'Ritka': 'assets/mb/card3_rare.webp?v=4', 'Epikus': 'assets/mb/card3_epic.webp?v=4', 'Legendás': 'assets/mb/card3_leg.webp?v=4' })[it.rar], frameStyle: `position:absolute;inset:0;width:${W}px;height:${H}px`,
         visBox: v.board ? 'position:absolute;left:9px;right:9px;top:8px;height:32px;border-radius:4px;overflow:hidden' : 'position:absolute;left:0;right:0;top:6px;height:36px;display:flex;align-items:center;justify-content:center',
         img: v.board ? I.board : (v.img || ''), svg: v.svg || '',
         imgStyle: v.board ? `width:100%;height:100%;object-fit:cover;filter:${v.f || 'none'}` : `width:${it.cat === 'pawn' || it.cat === 'icon' ? 38 : it.cat === 'frame' ? 42 : 30}px;height:${it.cat === 'pawn' || it.cat === 'icon' ? 38 : it.cat === 'frame' ? 42 : 30}px;filter:${v.f || ''} drop-shadow(0 3px 4px rgba(0,0,0,.7))`,
